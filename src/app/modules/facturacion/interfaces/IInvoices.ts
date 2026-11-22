@@ -21,6 +21,7 @@ export interface IInvoiceCreateRequest {
   daysCredit: number;
   notes?: string;
   details: IInvoiceDetailLineRequest[];
+  isIgvUnaffected: boolean;
 }
 
 export interface IInvoiceCreateResponse {
@@ -36,6 +37,7 @@ export interface IInvoiceCreateResponse {
   typePayment: string;
   daysCredit: number;
   status: number;
+  isIgvUnaffected?: boolean;
 }
 
 export interface IInvoiceDetailLine {
@@ -84,6 +86,7 @@ export interface IInvoiceDetail {
   notes: string;
   details: IInvoiceDetailLine[];
   payments: IInvoicePayment[];
+  isIgvUnaffected?: boolean;
 }
 
 export interface IInvoiceListItem {

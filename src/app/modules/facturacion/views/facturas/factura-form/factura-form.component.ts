@@ -1,5 +1,6 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { AsyncPipe, NgFor, TitleCasePipe } from '@angular/common';
+import { Component, computed, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AsyncPipe, DecimalPipe, NgFor, TitleCasePipe } from '@angular/common';
 import {
   FormBuilder,
   FormControl,
@@ -16,6 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -61,8 +63,10 @@ import { DialogAddItemFacturaComponent } from './components/dialog-add-item-fact
     ReactiveFormsModule,
     MatDatepickerModule,
     MatSelectModule,
+    MatCheckboxModule,
     TableDetalleFacturaComponent,
     TitleCasePipe,
+    DecimalPipe,
     AsyncPipe,
     NgFor,
   ],
@@ -94,6 +98,17 @@ export class FacturaFormComponent implements OnInit, OnDestroy {
   saved = false;
   guardando = false;
 
+  // Misma tasa que InvoiceSettings.IgvRate del backend (solo para el resumen visual).
+  private readonly IGV_RATE = 0.18;
+  isIgvUnaffected!: Signal<boolean>;
+  subTotalResumen = computed(() => this.invoiceStoreService.itemSumTotal());
+  igvResumen = computed(() =>
+    this.isIgvUnaffected()
+      ? 0
+      : Math.round(this.subTotalResumen() * this.IGV_RATE * 100) / 100,
+  );
+  totalResumen = computed(() => this.subTotalResumen() + this.igvResumen());
+
   constructor(private fb: FormBuilder) {
     this.frmInvoice = this.fb.group({
       customerId: [null, Validators.required],
@@ -109,7 +124,14 @@ export class FacturaFormComponent implements OnInit, OnDestroy {
       typePayment: ['contado', Validators.required],
       daysCredit: [0, Validators.required],
       notes: [''],
+      isIgvUnaffected: [false],
     });
+
+    const igvControl = this.frmInvoice.get('isIgvUnaffected')!;
+    this.isIgvUnaffected = toSignal(
+      igvControl.valueChanges.pipe(map((v) => !!v)),
+      { initialValue: false },
+    );
 
     this.customerControl.valueChanges.subscribe((value) => {
       this.frmInvoice
@@ -269,6 +291,7 @@ export class FacturaFormComponent implements OnInit, OnDestroy {
         unitPrice: item.unitPrice,
         discount: item.discount,
       })),
+      isIgvUnaffected: !!this.frmInvoice.get('isIgvUnaffected')?.value,
     };
 
     this.guardando = true;
@@ -302,6 +325,7 @@ export class FacturaFormComponent implements OnInit, OnDestroy {
       exchangeRate: 1.0,
       typePayment: 'contado',
       daysCredit: 0,
+      isIgvUnaffected: false,
     });
     this.customerControl.setValue(null);
     this.invoiceStoreService.resetState();

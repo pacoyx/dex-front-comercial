@@ -140,6 +140,8 @@
                     </mat-select>
                 </mat-form-field>
 
+                <mat-checkbox formControlName="isIgvUnaffected" class="field--full">Inafecto de IGV</mat-checkbox>
+
             </mat-card-content>
         </mat-card>
 
@@ -186,6 +188,11 @@
         </div>
         <mat-card-content class="tabla-scroll">
             <app-table-detalle-factura [disabled]="frmInvoice.disabled"></app-table-detalle-factura>
+            <div class="resumen-totales">
+                <div><span>Subtotal</span><span>{{ subTotalResumen() | number:'1.2-2' }}</span></div>
+                <div><span>IGV@if (isIgvUnaffected()) { (Inafecto)}</span><span>{{ igvResumen() | number:'1.2-2' }}</span></div>
+                <div class="resumen-totales__total"><span>Total</span><span>{{ totalResumen() | number:'1.2-2' }}</span></div>
+            </div>
         </mat-card-content>
     </mat-card>
 
