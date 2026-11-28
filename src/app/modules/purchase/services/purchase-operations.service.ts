@@ -6,6 +6,7 @@ import {
   IInvoiceCreateRequest,
   IInvoiceCreateResponse,
   IPurchaseInvoiceCancelResponse,
+  IPurchaseInvoiceDuplicate,
   IPurchaseInvoiceListFilters,
   IPurchaseInvoiceListItem,
   IPurchaseInvoicePayment,
@@ -27,6 +28,16 @@ export class PurchaseOperationsService {
   crearInvoice(req: IInvoiceCreateRequest): Observable<IResponseGeneric<IInvoiceCreateResponse>> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<IResponseGeneric<IInvoiceCreateResponse>>(`${this.apiUrl}${environment.EPCrearInvoice}`, req, { headers });
+  }
+
+  /** Factura ya registrada (no anulada) con el mismo proveedor, tipo, serie y número; data = null si no existe. */
+  buscarFacturaDuplicada(supplierId: number, invoiceType: string, invoiceSerie: string, invoiceNumber: string): Observable<IResponseGeneric<IPurchaseInvoiceDuplicate | null>> {
+    const params = new HttpParams()
+      .set('supplierId', supplierId)
+      .set('invoiceType', invoiceType)
+      .set('invoiceSerie', invoiceSerie)
+      .set('invoiceNumber', invoiceNumber);
+    return this.http.get<IResponseGeneric<IPurchaseInvoiceDuplicate | null>>(`${this.apiUrl}${environment.EPListarInvoice}/duplicate`, { params });
   }
 
   obtenerInvoicePorId(invoiceId: number): Observable<IResponseGeneric<IListInvoiceByIdResponse>> {

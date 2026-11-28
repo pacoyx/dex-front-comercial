@@ -55,6 +55,7 @@ export interface IListInvoiceByIdResponse {
   paymentMethod: string;
   subtotal: number;
   igv: number;
+  isIgvUnaffected?: boolean;
   total: number;
   status: string;
   amountPaid: number;

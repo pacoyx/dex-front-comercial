@@ -43,7 +43,10 @@ export class TableDetailInvoicePurchaseComponent {
       this.dataSource._updateChangeSubscription();
       this.total = this.store.itemSumTotal();
 
-      this.subTotal = parseFloat((this.total / 1.18).toFixed(2));
+      // Inafecta: el total de los items es la base y no hay IGV.
+      this.subTotal = this.store.igvUnaffected()
+        ? parseFloat(this.total.toFixed(2))
+        : parseFloat((this.total / 1.18).toFixed(2));
       this.igv = parseFloat((this.total - this.subTotal).toFixed(2));
 
       this.statusButton = this.store.stateEmit();

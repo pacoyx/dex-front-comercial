@@ -62,13 +62,23 @@
 
                 <mat-form-field appearance="outline">
                     <mat-label>Serie</mat-label>
-                    <input type="text" matInput placeholder="serie" formControlName="invoiceSerie">
+                    <input type="text" matInput placeholder="serie" formControlName="invoiceSerie"
+                        (blur)="verificarDuplicado()">
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                     <mat-label>Numero</mat-label>
-                    <input type="text" matInput placeholder="numero" formControlName="invoiceNumber">
+                    <input type="text" matInput placeholder="numero" formControlName="invoiceNumber"
+                        (blur)="verificarDuplicado()">
                 </mat-form-field>
+
+                @if (facturaDuplicada) {
+                <div class="field--full aviso-duplicado">
+                    <mat-icon>warning</mat-icon>
+                    <span>Esta factura ya fue registrada: compra #{{ facturaDuplicada.id }}, emitida el
+                        {{ facturaDuplicada.invoiceIssueDate | date:'dd/MM/yyyy' }}.</span>
+                </div>
+                }
 
                 <mat-form-field appearance="outline">
                     <mat-label>Emision</mat-label>
@@ -162,6 +172,8 @@
                     <input type="text" matInput placeholder="Comentarios / observaciones"
                         formControlName="invoiceComments">
                 </mat-form-field>
+
+                <mat-checkbox formControlName="isIgvUnaffected" class="field--full">Inafecto de IGV</mat-checkbox>
 
             </mat-card-content>
         </mat-card>

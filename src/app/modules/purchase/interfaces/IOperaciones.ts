@@ -13,6 +13,7 @@ export interface IInvoiceCreateRequest {
     comments: string;
     subtotal: number;
     igv: number;
+    isIgvUnaffected: boolean;
     total: number;
     purchaseInvoiceDetails: PurchaseInvoiceDetail[];
     /** Almacén de ingreso; null = la compra no genera movimiento de inventario. */
@@ -92,4 +93,14 @@ export interface IRegisterPurchasePaymentRequest {
 export interface IPurchaseInvoiceCancelResponse {
     id: number;
     paymentStatus: number;
+}
+/** Factura de compra ya registrada (no anulada) con el mismo proveedor, tipo, serie y número. */
+export interface IPurchaseInvoiceDuplicate {
+    id: number;
+    invoiceType: string;
+    invoiceSerie: string;
+    invoiceNumber: string;
+    invoiceIssueDate: string;
+    total: number;
+    currencyId: string;
 }

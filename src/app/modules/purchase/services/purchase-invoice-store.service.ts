@@ -7,6 +7,7 @@ export type InvoiceStateType = {
   items: PurchaseStoreInvoiceDetail[];
   selectedItem: PurchaseStoreInvoiceDetail | null;
   stateEmit: boolean;
+  igvUnaffected: boolean;
 };
 
 @Injectable({
@@ -18,9 +19,11 @@ export class PurchaseInvoiceStoreService {
     items: [],
     selectedItem: null,
     stateEmit: false,
+    igvUnaffected: false,
   });
 
 
+  public readonly igvUnaffected = this.invoiceState.igvUnaffected;
   public readonly items = this.invoiceState.items;
   public readonly selectedItem = this.invoiceState.selectedItem;
   public readonly stateEmit = this.invoiceState.stateEmit;
@@ -33,7 +36,13 @@ export class PurchaseInvoiceStoreService {
       items: [],
       selectedItem: null,
       stateEmit: false,
+      igvUnaffected: false,
     });
+  }
+
+  /** Factura inafecta de IGV: el total de los items es la base (IGV = 0). */
+  public setIgvUnaffected(value: boolean): void {
+    patchState(this.invoiceState, { igvUnaffected: value });
   }
 
   public setStateEmit(state: boolean): void {

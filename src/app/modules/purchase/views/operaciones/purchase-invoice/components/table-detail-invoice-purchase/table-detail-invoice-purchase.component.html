@@ -79,7 +79,7 @@
         <span class="invoice-summary__value">{{ subTotal | currency:' ':'symbol':'0.2-2' }}</span>
     </div>
     <div class="invoice-summary__row">
-        <span class="invoice-summary__label">IGV (18%)</span>
+        <span class="invoice-summary__label">@if (store.igvUnaffected()) {IGV (Inafecto)} @else {IGV (18%)}</span>
         <span class="invoice-summary__value">{{ igv | currency:' ':'symbol':'0.2-2' }}</span>
     </div>
     <div class="invoice-summary__row invoice-summary__row--total">

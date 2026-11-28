@@ -14,6 +14,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { CustomDateAdapter } from '../../../../../core/configGlobal/custom-date-adapter';
 import { CUSTOM_DATE_FORMATS } from '../../../../../core/configGlobal/custom-date-formats';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 import { PurchaseOperationsService } from '../../../services/purchase-operations.service';
 import { ISupplierListarPorPatronResponse } from '../../../interfaces/IMaestros';
@@ -21,7 +22,8 @@ import { TableDetailInvoicePurchaseComponent } from './components/table-detail-i
 import { MatDialog } from '@angular/material/dialog';
 import { DialogAddItemInvoicePurchaseComponent } from './components/dialog-add-item-invoice-purchase/dialog-add-item-invoice-purchase.component';
 import { PurchaseInvoiceStoreService } from '../../../services/purchase-invoice-store.service';
-import { IInvoiceCreateRequest } from '../../../interfaces/IOperaciones';
+import { IInvoiceCreateRequest, IPurchaseInvoiceDuplicate } from '../../../interfaces/IOperaciones';
+import { DatePipe } from '@angular/common';
 import { NotificationsSystemService } from '../../../../../core/services/notifications-system.service';
 import { LoginService } from '../../../../../core/services/login.service';
 import { PermissionsStoreService } from '../../../../../core/services/permissions-store.service';
@@ -35,8 +37,8 @@ import { extractErrorMessage } from '../../../shared/http-error.util';
   imports: [
     MatIconModule, MatInputModule, MatFormFieldModule, MatAutocompleteModule,
     MatButtonModule, MatCardModule, FormsModule, ReactiveFormsModule,
-    MatDatepickerModule, MatSelectModule, TableDetailInvoicePurchaseComponent,
-    TitleCasePipe, AsyncPipe, NgFor
+    MatDatepickerModule, MatSelectModule, MatCheckboxModule, TableDetailInvoicePurchaseComponent,
+    TitleCasePipe, AsyncPipe, NgFor, DatePipe
   ],
   providers: [
     { provide: DateAdapter, useClass: CustomDateAdapter },
@@ -63,6 +65,11 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
   almacenes: IWarehouse[] = [];
   private almacenPorDefecto: number | null = null;
 
+  /** Factura ya registrada con el mismo proveedor, tipo, serie y número (null = no hay duplicado). */
+  facturaDuplicada: IPurchaseInvoiceDuplicate | null = null;
+  /** Clave (proveedor|tipo|serie|número) de la última verificación, para no repetir la consulta ni el aviso. */
+  private ultimaClaveVerificada = '';
+
   constructor(private fb: FormBuilder) {
     this.frmInvoice = this.fb.group({
       supplierId: [null, Validators.required], // Use null as the initial value for supplierId
@@ -81,13 +88,32 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
       subtotal: [0, Validators.required],
       total: [0, Validators.required],
       warehouseId: [null as number | null],
+      isIgvUnaffected: [false],
+    });
+
+    this.frmInvoice.get('isIgvUnaffected')?.valueChanges.subscribe(value => {
+      this.invoiceStoreService.setIgvUnaffected(!!value);
     });
 
     // Link the supplierControl to the supplierId FormControl
     this.frmInvoice.get('supplierId')?.setValue(this.supplierControl.value);
     this.supplierControl.valueChanges.subscribe(value => {
       this.frmInvoice.get('supplierId')?.setValue(value);
+      // Al elegir (o quitar) el proveedor se vuelve a verificar si la factura ya existe.
+      if (value === null || typeof value === 'object') {
+        this.verificarDuplicado();
+      }
     });
+
+    this.frmInvoice.get('invoiceType')?.valueChanges.subscribe(() => this.verificarDuplicado());
+
+    // Mientras se edita serie o número el aviso anterior deja de aplicar; se re-verifica al salir del campo.
+    for (const campo of ['invoiceSerie', 'invoiceNumber']) {
+      this.frmInvoice.get(campo)?.valueChanges.subscribe(() => {
+        this.facturaDuplicada = null;
+        this.ultimaClaveVerificada = '';
+      });
+    }
 
     this.frmInvoice.get('invoiceExpirationDate')?.valueChanges.subscribe(() => {
       this.actualizarFormaPagoPorVencimiento();
@@ -97,7 +123,10 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
     effect(() => {
 
       const total = this.invoiceStoreService.itemSumTotal();
-      const subtotal = parseFloat((this.invoiceStoreService.itemSumTotal() / 1.18).toFixed(2));
+      // Inafecta de IGV: subtotal = total e IGV = 0.
+      const subtotal = this.invoiceStoreService.igvUnaffected()
+        ? parseFloat(total.toFixed(2))
+        : parseFloat((total / 1.18).toFixed(2));
       const igv = parseFloat((total - subtotal).toFixed(2));
 
       this.frmInvoice.get('total')?.setValue(total);
@@ -190,6 +219,56 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Consulta si ya existe una factura (no anulada) del mismo proveedor, tipo, serie y número.
+   * Se llama al salir de los campos Serie y Número, y al cambiar proveedor o tipo de documento.
+   */
+  verificarDuplicado(): void {
+    if (this.frmInvoice.disabled) {
+      return;
+    }
+    const supplierId = this.supplierControl.value?.id;
+    const invoiceType = (this.frmInvoice.get('invoiceType')?.value ?? '').toString().trim();
+    const serie = (this.frmInvoice.get('invoiceSerie')?.value ?? '').toString().trim();
+    const numero = (this.frmInvoice.get('invoiceNumber')?.value ?? '').toString().trim();
+
+    if (!supplierId || !invoiceType || !serie || !numero) {
+      this.facturaDuplicada = null;
+      this.ultimaClaveVerificada = '';
+      return;
+    }
+
+    const clave = `${supplierId}|${invoiceType}|${serie.toUpperCase()}|${numero}`;
+    if (clave === this.ultimaClaveVerificada) {
+      return;
+    }
+    this.ultimaClaveVerificada = clave;
+
+    this.operacionesService.buscarFacturaDuplicada(supplierId, invoiceType, serie, numero).subscribe({
+      next: (response) => {
+        // Descarta respuestas viejas si el usuario cambió los datos mientras se consultaba.
+        if (clave !== this.ultimaClaveVerificada) {
+          return;
+        }
+        this.facturaDuplicada = response.data ?? null;
+        if (this.facturaDuplicada) {
+          this.notificationService.showErrorDialog(this.mensajeDuplicado(this.facturaDuplicada));
+        }
+      },
+      error: () => {
+        // Si la consulta falla no se bloquea el registro; el backend vuelve a validar al grabar.
+        this.facturaDuplicada = null;
+        this.ultimaClaveVerificada = '';
+      }
+    });
+  }
+
+  private mensajeDuplicado(d: IPurchaseInvoiceDuplicate): string {
+    const fecha = d.invoiceIssueDate ? new Date(d.invoiceIssueDate).toLocaleDateString('es-PE') : '';
+    return `La factura ${d.invoiceType} ${d.invoiceSerie}-${d.invoiceNumber} de este proveedor ya fue registrada ` +
+      `(compra #${d.id}${fecha ? ', emitida el ' + fecha : ''}).`;
+  }
+
   onClienteSelected(event: any) {
     const supplier = event.option.value;
     // this.clienteTelefono = cliente.telefono;
@@ -236,6 +315,10 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
       this.notificationService.showError('Formulario invalido');
       return;
     }
+    if (this.facturaDuplicada) {
+      this.notificationService.showErrorDialog(this.mensajeDuplicado(this.facturaDuplicada));
+      return;
+    }
     if (this.invoiceStoreService.items().length === 0) {
       console.log('No hay items en la factura');
       this.notificationService.showError('No hay items en la factura');
@@ -279,6 +362,7 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
       comments: this.frmInvoice.get('invoiceComments')?.value,
       subtotal: this.frmInvoice.get('subtotal')?.value,
       igv: this.frmInvoice.get('igv')?.value,
+      isIgvUnaffected: !!this.frmInvoice.get('isIgvUnaffected')?.value,
       purchaseInvoiceDetails: this.invoiceStoreService.items().map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
@@ -330,11 +414,14 @@ export class PurchaseInvoiceComponent implements OnInit, OnDestroy {
       invoiceCurrency: 'PEN',
       exchangeRate: 1.00,
       invoiceComments: '',
-      warehouseId: this.almacenPorDefecto
+      warehouseId: this.almacenPorDefecto,
+      isIgvUnaffected: false
     });
 
 
     this.supplierControl.setValue(null);
+    this.facturaDuplicada = null;
+    this.ultimaClaveVerificada = '';
 
     this.invoiceStoreService.resetState();
   }
