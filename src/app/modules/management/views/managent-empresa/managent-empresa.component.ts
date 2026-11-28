@@ -52,6 +52,9 @@ export class ManagentEmpresaComponent implements OnInit {
       twitter: new FormControl(''),
       instagram: new FormControl(''),
       status: new FormControl('A'),
+      ticketSchedule: new FormControl('', [Validators.maxLength(200)]),
+      ticketLegalText: new FormControl('', [Validators.maxLength(1000)]),
+      ticketThanksMessage: new FormControl('', [Validators.maxLength(200)]),
       usuarioId: new FormControl('', [Validators.required])
     });
 
@@ -114,6 +117,9 @@ export class ManagentEmpresaComponent implements OnInit {
     this.formCompany.get('twitter')?.setValue(this.dataCompany.twitter);
     this.formCompany.get('instagram')?.setValue(this.dataCompany.instagram);
     this.formCompany.get('status')?.setValue(this.dataCompany.status);
+    this.formCompany.get('ticketSchedule')?.setValue(this.dataCompany.ticketSchedule ?? '');
+    this.formCompany.get('ticketLegalText')?.setValue(this.dataCompany.ticketLegalText ?? '');
+    this.formCompany.get('ticketThanksMessage')?.setValue(this.dataCompany.ticketThanksMessage ?? '');
     this.formCompany.get('usuarioId')?.setValue(this.dataCompany.usuarioId);
   }
 

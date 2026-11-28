@@ -202,6 +202,7 @@ export class RecepcionEmisionComponent implements OnInit, OnDestroy {
   isSinCopia = false;
   guiaCreadaId: number | null = null;
   loadingImprimir = false;
+  loadingPdf = false;
 
   subscriptionCategorias!: Subscription;
   subscriptionNumeracion!: Subscription;
@@ -870,6 +871,27 @@ export class RecepcionEmisionComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.loadingImprimir = false;
         const mensaje = err?.error?.message || 'No se pudo imprimir la guía.';
+        this.notificacionService.showError(mensaje);
+      }
+    });
+  }
+
+  verPdfGuiaCreada() {
+    if (!this.guiaCreadaId || this.loadingPdf) {
+      return;
+    }
+
+    this.loadingPdf = true;
+    this.emisionService.obtenerPdfGuia(this.guiaCreadaId).subscribe({
+      next: (blob) => {
+        this.loadingPdf = false;
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      },
+      error: (err) => {
+        this.loadingPdf = false;
+        const mensaje = err?.status === 404 ? 'Guía no encontrada.' : 'No se pudo generar el PDF de la guía.';
         this.notificacionService.showError(mensaje);
       }
     });

@@ -125,6 +125,24 @@
                         </mat-select>
                     </mat-form-field>
 
+                    <mat-form-field appearance="outline" class="field--full">
+                        <mat-label>Horario de atención (ticket)</mat-label>
+                        <input matInput formControlName="ticketSchedule" maxlength="200">
+                        <mat-hint>Se muestra en el encabezado del ticket y del PDF de la guía</mat-hint>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="field--full">
+                        <mat-label>Texto legal del ticket</mat-label>
+                        <textarea matInput formControlName="ticketLegalText" rows="4" maxlength="1000"></textarea>
+                        <mat-hint>Una línea por renglón</mat-hint>
+                        <mat-hint align="end">{{ formCompany.get('ticketLegalText')?.value?.length || 0 }}/1000</mat-hint>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="field--full">
+                        <mat-label>Mensaje de agradecimiento (ticket)</mat-label>
+                        <input matInput formControlName="ticketThanksMessage" maxlength="200">
+                    </mat-form-field>
+
                 </form>
             </div>
             </div>

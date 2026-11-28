@@ -13,6 +13,9 @@ export interface ICreateCompanyRequest {
   facebook: string;
   twitter: string;
   instagram: string;
+  ticketSchedule?: string | null;
+  ticketLegalText?: string | null;
+  ticketThanksMessage?: string | null;
 }
 
 
@@ -33,6 +36,9 @@ export interface IUpdateCompanyRequest {
   twitter: string;
   instagram: string;
   status: string;
+  ticketSchedule?: string | null;
+  ticketLegalText?: string | null;
+  ticketThanksMessage?: string | null;
 }
 
 
@@ -52,6 +58,9 @@ export interface IGetCompanyResponse {
   facebook: string;
   twitter: string;
   instagram: string;
+  ticketSchedule?: string | null;
+  ticketLegalText?: string | null;
+  ticketThanksMessage?: string | null;
 }
 
 
@@ -71,6 +80,9 @@ export interface IGetCompaniesResponse {
   facebook: string;
   twitter: string;
   instagram: string;
+  ticketSchedule?: string | null;
+  ticketLegalText?: string | null;
+  ticketThanksMessage?: string | null;
 }
 
 export interface ICompanyLogoResponse {
@@ -95,4 +107,7 @@ export interface IGetCompanyByUserResponse {
   twitter: string;
   instagram: string;
   status: string;
+  ticketSchedule?: string | null;
+  ticketLegalText?: string | null;
+  ticketThanksMessage?: string | null;
 }

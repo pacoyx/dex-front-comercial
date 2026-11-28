@@ -100,6 +100,7 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
 
   zapatillasCategoryId: number | null = null;
   loadingReimprimir = false;
+  loadingPdf = false;
   loadingFotosInspeccion = false;
   private fotoUrlsInspeccion = new Map<number, string>();
 
@@ -415,6 +416,27 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
       },
       complete: () => {
         console.log('complete() ReimprimirGuia');
+      },
+    });
+  }
+
+  verPdfGuia() {
+    if (!this.guiaRetiroData?.id || this.loadingPdf) {
+      return;
+    }
+
+    this.loadingPdf = true;
+    this.emisionService.obtenerPdfGuia(this.guiaRetiroData.id).subscribe({
+      next: (blob) => {
+        this.loadingPdf = false;
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      },
+      error: (err) => {
+        this.loadingPdf = false;
+        const mensaje = err?.status === 404 ? 'Guía no encontrada.' : 'No se pudo generar el PDF de la guía.';
+        this.notificacionService.showError(mensaje);
       },
     });
   }

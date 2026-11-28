@@ -356,6 +356,12 @@
               <mat-icon>visibility</mat-icon>
             </button>
           </div>
+
+          <button mat-stroked-button color="primary" (click)="verPdfGuiaCreada()"
+            [disabled]="!guiaCreadaId || loadingPdf" matTooltip="Ver PDF de la guía con fotos">
+            <mat-icon>picture_as_pdf</mat-icon>
+            {{ loadingPdf ? 'Generando...' : 'PDF' }}
+          </button>
         </div>
       </div>
 

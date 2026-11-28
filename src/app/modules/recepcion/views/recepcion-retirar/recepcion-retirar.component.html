@@ -149,6 +149,11 @@
                         <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="print"></mat-icon>
                         {{loadingReimprimir ? 'Imprimiendo...' : 'Imprimir'}}
                     </button>
+                    <button mat-stroked-button class="accion-btn" (click)="verPdfGuia()"
+                        [disabled]="!guiaRetiroData?.id || loadingPdf">
+                        <mat-icon aria-hidden="false" aria-label="PDF de la guía" fontIcon="picture_as_pdf"></mat-icon>
+                        {{loadingPdf ? 'Generando...' : 'PDF'}}
+                    </button>
                     <mat-slide-toggle class="accion-toggle" [(ngModel)]="isSinCopia"
                         (change)="onChangueToggleSinCopia($event)">
                         Sin Copia</mat-slide-toggle>

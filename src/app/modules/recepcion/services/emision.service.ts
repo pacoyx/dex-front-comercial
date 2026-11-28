@@ -153,6 +153,16 @@ export class EmisionService {
     return this.http.post<IResponseGeneric<number>>(url, body, { headers });
   }
 
+  /**
+   * PDF de la guia de trabajo (mismo formato que el ticket impreso + fotos de la guia anexas).
+   * Devuelve el blob para que el componente lo abra, lo descargue o lo comparta.
+   * GET api/workGuideMain/{id}/pdf
+   */
+  obtenerPdfGuia(idGuia: number): Observable<Blob> {
+    const url = `${this.apiUrl}${environment.EPReimprimirGuia}/${idGuia}/pdf`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
   CrearAlerta(alerta: ICreateAlertaRequest): Observable<IResponseGeneric<ICreateAlertaResponse>> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     const url = `${this.apiUrl}${environment.EPCrearAlerta}`;
