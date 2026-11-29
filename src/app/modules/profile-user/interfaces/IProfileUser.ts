@@ -6,6 +6,13 @@ export interface IResponseGeneric<T> {
   errors: string[];
 }
 
+export interface IMyEmployee {
+  id: number;
+  code: string;
+  firstName: string;
+  lastName: string;
+}
+
 export interface IMyProfile {
   id: number;
   name: string;

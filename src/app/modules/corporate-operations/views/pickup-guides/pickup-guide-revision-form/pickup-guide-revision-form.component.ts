@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { CommonModule, CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Observable, debounceTime, map, of, switchMap } from 'rxjs';
@@ -14,6 +14,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { LoadingComponent } from '../../../../../core/components/loading/loading.component';
 import { NotificationsSystemService } from '../../../../../core/services/notifications-system.service';
 import { EmployeesService } from '../../../../rrhh/services/employees.service';
+import { ProfileUserService } from '../../../../profile-user/services/profile-user.service';
 import { IEmployeeListItem } from '../../../../rrhh/interfaces/IEmployees';
 import { PickupGuidesService } from '../../../services/pickup-guides.service';
 import { CustomerActivePriceListService } from '../../../services/customer-active-price-list.service';
@@ -50,7 +51,7 @@ function reasonRequiredValidator(group: AbstractControl): ValidationErrors | nul
     CommonModule, ReactiveFormsModule, RouterModule,
     MatButtonModule, MatIconModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatAutocompleteModule, MatTooltipModule, LoadingComponent,
-    CurrencyPipe, DatePipe, DecimalPipe, PickupGuideStatusLabelPipe,
+    DatePipe, DecimalPipe, PickupGuideStatusLabelPipe,
   ],
   templateUrl: './pickup-guide-revision-form.component.html',
   styleUrl: './pickup-guide-revision-form.component.css'
@@ -62,6 +63,7 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private pickupGuidesService = inject(PickupGuidesService);
   private employeesService = inject(EmployeesService);
+  private profileUserService = inject(ProfileUserService);
   private priceListService = inject(CustomerActivePriceListService);
   private notificationService = inject(NotificationsSystemService);
 
@@ -107,6 +109,8 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
       this.cargarGuia();
     });
 
+    this.cargarRevisorPorDefecto();
+
     this.filteredEmployees = this.employeeControl.valueChanges.pipe(
       debounceTime(300),
       switchMap(value => {
@@ -121,6 +125,26 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
         );
       })
     );
+  }
+
+  // Precarga como revisor al trabajador vinculado al usuario (Users.EmployeeId). Si no tiene
+  // trabajador, o el usuario ya eligió uno, no se toca el campo; sigue siendo editable.
+  private cargarRevisorPorDefecto(): void {
+    this.profileUserService.obtenerMiTrabajador().subscribe({
+      next: (resp) => {
+        const trabajador = resp.data;
+        if (!trabajador || this.employeeControl.value) {
+          return;
+        }
+        this.employeeControl.setValue({
+          id: trabajador.id,
+          code: trabajador.code,
+          firstName: trabajador.firstName,
+          lastName: trabajador.lastName,
+        } as IEmployeeListItem);
+      },
+      error: () => { /* sin trabajador por defecto: el usuario lo elige manualmente */ },
+    });
   }
 
   ngOnDestroy(): void {
@@ -152,7 +176,11 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
     if (!this.guide) return;
     this.priceListService.obtenerActiva(this.guide.customerId).subscribe({
       next: (resp) => {
-        this.priceListDetails = resp.data?.details ?? [];
+        // La tarifa trae una fila por cada servicio del catálogo (los no contratados con
+        // UnitPrice = 0); solo se ofrecen los que tienen precio para este cliente.
+        this.priceListDetails = (resp.data?.details ?? [])
+          .filter(d => d.unitPrice > 0)
+          .sort((a, b) => a.serviceItemName.localeCompare(b.serviceItemName, 'es', { sensitivity: 'base', numeric: true }));
       },
       error: () => {
         this.priceListDetails = [];

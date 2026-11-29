@@ -6,6 +6,7 @@ import {
   IChangePasswordRequest,
   ICreateDocumentRequest,
   IMyDocument,
+  IMyEmployee,
   IMyProfile,
   IResponseGeneric,
   IUpdatePhotoRequest,
@@ -25,6 +26,12 @@ export class ProfileUserService {
   obtenerMiPerfil(): Observable<IResponseGeneric<IMyProfile>> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.get<IResponseGeneric<IMyProfile>>(`${this.apiUrl}${environment.EPUserMe}`, { headers });
+  }
+
+  /** Trabajador vinculado al usuario autenticado; data = null si no tiene uno activo. */
+  obtenerMiTrabajador(): Observable<IResponseGeneric<IMyEmployee | null>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.get<IResponseGeneric<IMyEmployee | null>>(`${this.apiUrl}${environment.EPUserMe}/employee`, { headers });
   }
 
   actualizarMiPerfil(req: IUpdateProfileRequest): Observable<IResponseGeneric<IMyProfile>> {
