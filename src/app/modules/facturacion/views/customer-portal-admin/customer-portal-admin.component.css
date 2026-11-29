@@ -98,6 +98,11 @@
     border-radius: 50%;
 }
 
+.col-acciones {
+    width: 80px;
+    text-align: center !important;
+}
+
 .sin-datos {
     text-align: center;
     padding: 24px;

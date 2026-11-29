@@ -4,6 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { LoadingComponent } from '../../../../core/components/loading/loading.component';
 import { NotificationsSystemService } from '../../../../core/services/notifications-system.service';
 import { CustomerPortalService } from '../../services/customer-portal.service';
@@ -19,7 +21,7 @@ const ESTADO_META: Record<string, { color: string }> = {
 @Component({
   selector: 'app-customer-portal-admin',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatCardModule, MatTableModule, DatePipe, LoadingComponent],
+  imports: [MatButtonModule, MatIconModule, MatCardModule, MatTableModule, MatTooltipModule, DatePipe, LoadingComponent],
   templateUrl: './customer-portal-admin.component.html',
   styleUrl: './customer-portal-admin.component.css'
 })
@@ -27,13 +29,18 @@ export class CustomerPortalAdminComponent implements OnInit {
 
   private customerPortalService = inject(CustomerPortalService);
   private notificationService = inject(NotificationsSystemService);
+  private router = inject(Router);
 
   clientes: IPortalCustomerAdminItem[] = [];
   loading = false;
-  displayedColumns: string[] = ['customerName', 'portalEnabled', 'totalUsers', 'lastLogin', 'status'];
+  displayedColumns: string[] = ['customerName', 'portalEnabled', 'totalUsers', 'lastLogin', 'status', 'acciones'];
 
   ngOnInit(): void {
     this.cargar();
+  }
+
+  verPortalCliente(cliente: IPortalCustomerAdminItem): void {
+    this.router.navigate(['/facturacion/clientes', cliente.customerId], { queryParams: { tab: 'portal' } });
   }
 
   cargar(): void {

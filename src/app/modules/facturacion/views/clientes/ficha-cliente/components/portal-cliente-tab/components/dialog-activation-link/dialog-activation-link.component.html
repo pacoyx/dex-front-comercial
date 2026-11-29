@@ -9,7 +9,7 @@
 </div>
 
 <mat-dialog-content class="dialog-content">
-    <p class="hint">Comparte este link con el administrador del cliente para que active su cuenta en el Portal.</p>
+    <p class="hint">{{ data.hint || 'Comparte este link con el administrador del cliente para que active su cuenta en el Portal.' }}</p>
     <div class="link-box">
         <span class="link-box__url">{{ data.activationUrl }}</span>
         <button mat-icon-button (click)="copiar()" aria-label="Copiar" matTooltip="Copiar">

@@ -44,7 +44,11 @@ export interface ICustomerUserAdmin {
   isActive: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+  /** Estado calculado en backend: Activo | Pendiente (nunca activó su cuenta) | Desactivado. */
+  status: CustomerUserStatus;
 }
+
+export type CustomerUserStatus = 'Activo' | 'Pendiente' | 'Desactivado';
 
 export interface IResetCustomerUserPasswordResponse {
   id: number;
@@ -52,4 +56,25 @@ export interface IResetCustomerUserPasswordResponse {
   email: string;
   customerId: number;
   customerName: string;
+}
+
+export interface IResendCustomerUserActivationResponse {
+  id: number;
+  userName: string;
+  email: string;
+  activationUrl: string;
+  emailSent: boolean;
+}
+
+export interface ISendCustomerUserPasswordResetResponse {
+  id: number;
+  userName: string;
+  email: string;
+}
+
+export interface ISetCustomerUserActiveResponse {
+  id: number;
+  userName: string;
+  isActive: boolean;
+  status: CustomerUserStatus;
 }

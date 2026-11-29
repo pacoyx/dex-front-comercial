@@ -65,6 +65,10 @@ export class FichaClienteComponent implements OnInit {
   resumen: IAccountSummary | null = null;
   loadingResumen = false;
 
+  /** Pestaña inicial; se puede elegir con ?tab=facturacion|tarifas|portal (p. ej. desde Portal Clientes). */
+  private static readonly TAB_INDEX: Record<string, number> = { facturacion: 0, tarifas: 1, portal: 2 };
+  selectedTabIndex = 0;
+
   constructor(private fb: FormBuilder) {
     this.frmPerfil = this.fb.group({
       taxId: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
@@ -79,6 +83,13 @@ export class FichaClienteComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe(query => {
+      const tab = query.get('tab')?.toLowerCase();
+      if (tab && tab in FichaClienteComponent.TAB_INDEX) {
+        this.selectedTabIndex = FichaClienteComponent.TAB_INDEX[tab];
+      }
+    });
+
     this.route.params.subscribe(params => {
       const id = Number(params['id']);
       if (!id) {

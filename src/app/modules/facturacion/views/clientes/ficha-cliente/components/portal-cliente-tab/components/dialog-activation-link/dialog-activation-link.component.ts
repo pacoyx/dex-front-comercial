@@ -8,6 +8,8 @@ import { NotificationsSystemService } from '../../../../../../../../../core/serv
 export interface IDialogActivationLinkData {
   title: string;
   activationUrl: string;
+  /** Texto de ayuda opcional; si no se envía se usa el mensaje por defecto. */
+  hint?: string;
 }
 
 @Component({

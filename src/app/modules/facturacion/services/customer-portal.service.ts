@@ -10,7 +10,10 @@ import {
   IGenerateActivationLinkResponse,
   IPortalCustomerAdminItem,
   IPortalStatus,
+  IResendCustomerUserActivationResponse,
   IResetCustomerUserPasswordResponse,
+  ISendCustomerUserPasswordResetResponse,
+  ISetCustomerUserActiveResponse,
 } from '../interfaces/IPortal';
 
 @Injectable({
@@ -53,6 +56,26 @@ export class CustomerPortalService {
   resetearPasswordUsuario(id: number, newPassword: string): Observable<IResponseGeneric<IResetCustomerUserPasswordResponse>> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<IResponseGeneric<IResetCustomerUserPasswordResponse>>(`${this.apiUrl}${environment.EPCustomerUsersAdmin}/${id}/reset-password`, { newPassword }, { headers });
+  }
+
+  reenviarActivacionUsuario(id: number): Observable<IResponseGeneric<IResendCustomerUserActivationResponse>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post<IResponseGeneric<IResendCustomerUserActivationResponse>>(`${this.apiUrl}${environment.EPCustomerUsersAdmin}/${id}/resend-activation`, {}, { headers });
+  }
+
+  enviarCorreoRestablecimiento(id: number): Observable<IResponseGeneric<ISendCustomerUserPasswordResetResponse>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post<IResponseGeneric<ISendCustomerUserPasswordResetResponse>>(`${this.apiUrl}${environment.EPCustomerUsersAdmin}/${id}/send-password-reset`, {}, { headers });
+  }
+
+  activarUsuario(id: number): Observable<IResponseGeneric<ISetCustomerUserActiveResponse>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post<IResponseGeneric<ISetCustomerUserActiveResponse>>(`${this.apiUrl}${environment.EPCustomerUsersAdmin}/${id}/activate`, {}, { headers });
+  }
+
+  desactivarUsuario(id: number): Observable<IResponseGeneric<ISetCustomerUserActiveResponse>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post<IResponseGeneric<ISetCustomerUserActiveResponse>>(`${this.apiUrl}${environment.EPCustomerUsersAdmin}/${id}/deactivate`, {}, { headers });
   }
 
 }

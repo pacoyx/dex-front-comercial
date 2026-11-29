@@ -15,6 +15,8 @@ import { extractErrorMessage } from '../../../../../../../shared/http-error.util
 
 export interface IDialogResetPasswordUsuarioData {
   customerId: number;
+  /** Si se envía, el diálogo abre directamente con este usuario seleccionado (sin listar). */
+  usuario?: ICustomerUserAdmin;
 }
 
 @Component({
@@ -42,7 +44,15 @@ export class DialogResetPasswordUsuarioComponent implements OnInit {
 
   constructor(private dialogRef: MatDialogRef<DialogResetPasswordUsuarioComponent>) { }
 
+  get preseleccionado(): boolean {
+    return !!this.data.usuario;
+  }
+
   ngOnInit(): void {
+    if (this.data.usuario) {
+      this.usuarioSeleccionado = this.data.usuario;
+      return;
+    }
     this.cargarUsuarios();
   }
 
