@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -29,7 +29,7 @@ const REVISIONES_TAB_INDEX = 3;
   standalone: true,
   imports: [
     MatButtonModule, MatIconModule, MatCardModule, MatTableModule, MatTabsModule, RouterModule, LoadingComponent,
-    CurrencyPipe, DatePipe, DecimalPipe, StatusSelectorComponent, PickupGuideEmailStatusLabelPipe, PickupGuideEmailStatusColorPipe,
+    DatePipe, DecimalPipe, StatusSelectorComponent, PickupGuideEmailStatusLabelPipe, PickupGuideEmailStatusColorPipe,
   ],
   templateUrl: './pickup-guide-detail.component.html',
   styleUrl: './pickup-guide-detail.component.css'
@@ -47,7 +47,7 @@ export class PickupGuideDetailComponent implements OnInit, OnDestroy {
   resendingEmail = false;
   cambiandoEstado = false;
 
-  detailColumns: string[] = ['serviceItemName', 'quantity', 'weight', 'unitPrice', 'total', 'observation'];
+  detailColumns: string[] = ['serviceItemName', 'quantity', 'weight', 'observation'];
   revisionDetailColumns: string[] = ['actionType', 'serviceItemName', 'originalQuantity', 'newQuantity', 'reason'];
 
   readonly PickupGuideStatus = PickupGuideStatus;

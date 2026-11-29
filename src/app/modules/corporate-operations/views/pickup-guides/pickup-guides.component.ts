@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -37,7 +37,7 @@ import { extractErrorMessage } from '../../shared/http-error.util';
   imports: [
     MatButtonModule, MatIconModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatAutocompleteModule,
     MatTableModule, MatDatepickerModule, ReactiveFormsModule, FormsModule, RouterModule, MatTooltipModule,
-    CurrencyPipe, DatePipe, AsyncPipe, PickupGuideStatusLabelPipe, PickupGuideStatusColorPipe,
+    DatePipe, AsyncPipe, PickupGuideStatusLabelPipe, PickupGuideStatusColorPipe,
   ],
   providers: [
     { provide: DateAdapter, useClass: CustomDateAdapter },
@@ -66,7 +66,7 @@ export class PickupGuidesComponent implements OnInit {
   statusOptions = PICKUP_GUIDE_STATUS_OPTIONS;
   selectedStatus: PickupGuideStatus | null = null;
 
-  displayedColumns: string[] = ['guideNumber', 'customerName', 'pickupDate', 'status', 'totalAmount', 'operaciones'];
+  displayedColumns: string[] = ['guideNumber', 'customerName', 'pickupDate', 'status', 'operaciones'];
   dataSource = new MatTableDataSource<IPickupGuideSummary>([]);
   loading = false;
 
