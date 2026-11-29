@@ -7,6 +7,7 @@ export interface IValuationReportFilters {
 export interface IValuationReportGuideRow {
   id: number;
   guideNumber: string;
+  physicalGuideNumber: string | null;
   pickupDate: string;
   status: string;
   totalAmount: number;
@@ -19,8 +20,10 @@ export interface IValuationReportServiceColumn {
   isPricedByWeight: boolean;
 }
 
+/** Una fila por guía. */
 export interface IValuationReportPivotRow {
   date: string;
+  physicalGuideNumber: string | null;
   /**
    * Indexado por serviceItemId (las claves llegan como string por ser JSON, se accede
    * igual con numero). Si un servicio no tuvo movimiento en esa fecha, la clave no viene

@@ -92,7 +92,7 @@ export class ValorizacionMensualComponent {
     if (!this.resultado) {
       return [];
     }
-    return ['fecha', ...this.resultado.pivot.services.map(s => 'srv_' + s.serviceItemId), 'rowTotal'];
+    return ['fecha', 'guiaFisica', ...this.resultado.pivot.services.map(s => 'srv_' + s.serviceItemId), 'rowTotal'];
   }
 
   displayCustomerFn(customer: ICompanySearchResult | string): string {
