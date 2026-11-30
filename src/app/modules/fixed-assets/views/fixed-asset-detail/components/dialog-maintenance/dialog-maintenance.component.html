@@ -1,6 +1,6 @@
 <h2 mat-dialog-title>
-  <mat-icon>build</mat-icon>
-  Registrar mantenimiento
+  <mat-icon>{{ modoEdicion ? 'edit' : 'build' }}</mat-icon>
+  {{ modoEdicion ? 'Editar mantenimiento' : 'Registrar mantenimiento' }}
 </h2>
 
 <mat-dialog-content class="contenido">
@@ -23,10 +23,11 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>{{ enMantenimiento ? 'Fecha de inicio' : 'Fecha' }}</mat-label>
+      <mat-label>{{ esParada ? 'Fecha de inicio' : 'Fecha' }}</mat-label>
       <input matInput type="date" formControlName="date">
     </mat-form-field>
 
+    @if (!modoEdicion) {
     <div class="bloque-estado campo-ancho" [class.bloque-estado--activo]="enMantenimiento">
       <mat-slide-toggle formControlName="putAssetOutOfService">
         Dejar el activo <strong>En Mantenimiento</strong> (fuera de servicio)
@@ -59,6 +60,7 @@
       }
       }
     </div>
+    }
 
     <mat-form-field appearance="outline" class="campo-ancho">
       <mat-label>Descripción</mat-label>
@@ -71,7 +73,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>{{ enMantenimiento ? 'Costo estimado' : 'Costo' }}</mat-label>
+      <mat-label>{{ costoEstimado ? 'Costo estimado' : 'Costo' }}</mat-label>
       <input matInput type="number" formControlName="cost" min="0" step="0.01">
     </mat-form-field>
 
@@ -86,6 +88,7 @@
         placeholder="Detalle del informe, repuestos usados, etc."></textarea>
     </mat-form-field>
 
+    @if (!modoEdicion) {
     <div class="campo-archivos campo-ancho">
       <input type="file" id="archivosMantenimiento" accept="image/jpeg,image/png,image/webp,application/pdf"
         multiple (change)="onArchivosSeleccionados($event)" hidden>
@@ -112,6 +115,7 @@
       </div>
       }
     </div>
+    }
   </form>
 
 </mat-dialog-content>

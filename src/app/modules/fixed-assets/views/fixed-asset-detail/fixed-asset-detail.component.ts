@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,6 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FixedAssetsService } from '../../services/fixed-assets.service';
 import { IFixedAssetCategory, IFixedAssetDetail, IFixedAssetMaintenance } from '../../interfaces/IFixedAsset';
 import { FixedAssetStatus, FixedAssetStatusColorPipe, FixedAssetStatusLabelPipe } from '../../shared/fixed-asset-status';
@@ -29,14 +30,19 @@ export interface TimelineEvent {
   cost?: number;
   observations?: string | null;
   attachments?: { id: number; originalFileName: string }[];
+  /** Solo en eventos de tipo 'maintenance': permite editar y adjuntar archivos. */
+  maintenance?: IFixedAssetMaintenance;
 }
+
+const TIPOS_ADJUNTO_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const TAMANO_MAXIMO_ADJUNTO_MB = 10;
 
 @Component({
   selector: 'app-fixed-asset-detail',
   standalone: true,
   imports: [
     CommonModule, RouterModule, MatButtonModule, MatCardModule, MatDialogModule, MatIconModule, MatTooltipModule,
-    FixedAssetStatusLabelPipe, FixedAssetStatusColorPipe,
+    MatProgressSpinnerModule, FixedAssetStatusLabelPipe, FixedAssetStatusColorPipe,
   ],
   templateUrl: './fixed-asset-detail.component.html',
   styleUrl: './fixed-asset-detail.component.css'
@@ -56,6 +62,14 @@ export class FixedAssetDetailComponent implements OnInit, OnDestroy {
   cargando = false;
   descargandoId: number | null = null;
   descargandoFicha = false;
+
+  /** Input de archivos compartido por todos los mantenimientos del historial. */
+  @ViewChild('inputAdjuntosMantenimiento') inputAdjuntos?: ElementRef<HTMLInputElement>;
+  /** Mantenimiento al que se adjuntarán los archivos elegidos en el selector. */
+  private mantenimientoAdjuntarId: number | null = null;
+  /** Mantenimiento cuyos adjuntos se están subiendo (bloquea nuevas subidas). */
+  subiendoAdjuntosId: number | null = null;
+  progresoAdjuntos = '';
 
   /** Object URL de la foto del activo (se pide como blob porque el endpoint requiere token). */
   fotoUrl: string | null = null;
@@ -140,6 +154,7 @@ export class FixedAssetDetailComponent implements OnInit, OnDestroy {
         cost: m.cost,
         observations: [m.observations, m.closingNotes ? `Cierre: ${m.closingNotes}` : null].filter(Boolean).join('\n') || null,
         attachments: m.attachments.map(a => ({ id: a.id, originalFileName: a.originalFileName })),
+        maintenance: m,
       });
     }
 
@@ -259,6 +274,83 @@ export class FixedAssetDetailComponent implements OnInit, OnDestroy {
       data: { maintenance },
     }).afterClosed().subscribe(result => {
       if (result) this.cargar();
+    });
+  }
+
+  /** Los mantenimientos solo se editan / reciben adjuntos si el activo no está dado de baja ni vendido. */
+  get puedeModificarMantenimientos(): boolean {
+    return !!this.asset
+      && this.asset.status !== FixedAssetStatus.Disposed
+      && this.asset.status !== FixedAssetStatus.Sold;
+  }
+
+  editarMantenimiento(maintenance: IFixedAssetMaintenance): void {
+    if (!this.asset) return;
+    this.dialog.open(DialogMaintenanceComponent, {
+      width: '560px',
+      data: {
+        assetId: this.asset.id,
+        puedePonerEnMantenimiento: false,
+        maintenance,
+      },
+    }).afterClosed().subscribe(result => {
+      if (result) this.cargar();
+    });
+  }
+
+  seleccionarAdjuntos(maintenance: IFixedAssetMaintenance): void {
+    if (this.subiendoAdjuntosId !== null || !this.inputAdjuntos) return;
+    this.mantenimientoAdjuntarId = maintenance.id;
+    this.inputAdjuntos.nativeElement.value = '';
+    this.inputAdjuntos.nativeElement.click();
+  }
+
+  onAdjuntosSeleccionados(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const maintenanceId = this.mantenimientoAdjuntarId;
+    const seleccionados = Array.from(input.files ?? []);
+    input.value = '';
+    if (maintenanceId === null || seleccionados.length === 0) return;
+
+    const rechazados: string[] = [];
+    const archivos = seleccionados.filter(file => {
+      // Las imágenes se comprimen antes de subir, así que el límite de tamaño solo se valida en los PDF.
+      const valido = TIPOS_ADJUNTO_PERMITIDOS.includes(file.type)
+        && (file.type.startsWith('image/') || file.size <= TAMANO_MAXIMO_ADJUNTO_MB * 1024 * 1024);
+      if (!valido) rechazados.push(file.name);
+      return valido;
+    });
+
+    if (rechazados.length > 0) {
+      this.notificationService.showError(
+        `Archivo(s) no válido(s): ${rechazados.join(', ')}. Formatos: jpg, png, webp o pdf (máx. ${TAMANO_MAXIMO_ADJUNTO_MB}MB).`
+      );
+    }
+    if (archivos.length === 0) return;
+
+    this.subiendoAdjuntosId = maintenanceId;
+    this.subirAdjuntoSecuencial(maintenanceId, archivos, 0, 0);
+  }
+
+  /** Sube los archivos uno por uno (mismo patrón que el diálogo de registro de mantenimiento). */
+  private subirAdjuntoSecuencial(maintenanceId: number, archivos: File[], index: number, fallidos: number): void {
+    if (index >= archivos.length) {
+      this.subiendoAdjuntosId = null;
+      this.progresoAdjuntos = '';
+      const subidos = archivos.length - fallidos;
+      if (fallidos > 0) {
+        this.notificationService.showError(`${fallidos} de ${archivos.length} archivo(s) no se pudieron subir.`);
+      } else {
+        this.notificationService.showSuccess(`${subidos} archivo(s) adjuntado(s) correctamente.`);
+      }
+      if (subidos > 0) this.cargar();
+      return;
+    }
+
+    this.progresoAdjuntos = `Subiendo ${index + 1} de ${archivos.length}...`;
+    this.fixedAssetsService.agregarAdjuntoMantenimiento(maintenanceId, archivos[index]).subscribe({
+      next: () => this.subirAdjuntoSecuencial(maintenanceId, archivos, index + 1, fallidos),
+      error: () => this.subirAdjuntoSecuencial(maintenanceId, archivos, index + 1, fallidos + 1),
     });
   }
 

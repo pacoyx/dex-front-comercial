@@ -12,11 +12,17 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FixedAssetsService } from '../../../../services/fixed-assets.service';
 import { NotificationsSystemService } from '../../../../../../core/services/notifications-system.service';
 import { extractErrorMessage, extractValidationErrors } from '../../../../shared/http-error.util';
+import { IFixedAssetMaintenance } from '../../../../interfaces/IFixedAsset';
 
 export interface DialogMaintenanceData {
   assetId: number;
   /** false si el activo ya está En Mantenimiento: no se permite abrir otra parada */
   puedePonerEnMantenimiento: boolean;
+  /**
+   * Si viene, el diálogo trabaja en modo edición: solo datos básicos
+   * (sin la parada del activo ni adjuntos, que se manejan aparte).
+   */
+  maintenance?: IFixedAssetMaintenance;
 }
 
 /** fecha fin estimada >= fecha de inicio (comparando strings yyyy-MM-dd) */
@@ -77,7 +83,38 @@ export class DialogMaintenanceComponent implements OnInit {
     return this.form.controls.putAssetOutOfService.value;
   }
 
+  get modoEdicion(): boolean {
+    return !!this.data.maintenance;
+  }
+
+  /** En edición la parada no se cambia: se toma del mantenimiento original. */
+  get esParada(): boolean {
+    return this.modoEdicion ? this.data.maintenance!.putsAssetOutOfService : this.enMantenimiento;
+  }
+
+  /** "Costo estimado" solo mientras la parada sigue en curso. */
+  get costoEstimado(): boolean {
+    return this.modoEdicion
+      ? this.data.maintenance!.putsAssetOutOfService && !this.data.maintenance!.actualEndDate
+      : this.enMantenimiento;
+  }
+
   ngOnInit(): void {
+    const m = this.data.maintenance;
+    if (m) {
+      this.form.patchValue({
+        date: m.date?.substring(0, 10) ?? '',
+        type: m.type,
+        description: m.description,
+        cost: m.cost,
+        observations: m.observations ?? '',
+        nextMaintenanceDate: m.nextMaintenanceDate?.substring(0, 10) ?? '',
+        serviceProvider: m.serviceProvider ?? '',
+      });
+      this.form.controls.putAssetOutOfService.disable();
+      return;
+    }
+
     if (!this.data.puedePonerEnMantenimiento) {
       this.form.controls.putAssetOutOfService.disable();
     }
@@ -143,6 +180,11 @@ export class DialogMaintenanceComponent implements OnInit {
     this.guardando = true;
     const valor = this.form.getRawValue();
 
+    if (this.data.maintenance) {
+      this.actualizar(this.data.maintenance, valor);
+      return;
+    }
+
     this.fixedAssetsService.registrarMantenimiento(this.data.assetId, {
       date: valor.date!,
       type: valor.type!,
@@ -163,6 +205,39 @@ export class DialogMaintenanceComponent implements OnInit {
           this.validationErrors = validation;
         } else {
           this.notificationService.showError(extractErrorMessage(err, 'No se pudo registrar el mantenimiento.'));
+        }
+      },
+    });
+  }
+
+  private actualizar(original: IFixedAssetMaintenance, valor: ReturnType<DialogMaintenanceComponent['form']['getRawValue']>): void {
+    // Si la fecha no cambió se reenvía la original para no perder su hora.
+    const mismaFecha = (iso: string | null, fecha: string | null | undefined) =>
+      !!iso && !!fecha && iso.substring(0, 10) === fecha;
+
+    this.fixedAssetsService.actualizarMantenimiento(original.id, {
+      date: mismaFecha(original.date, valor.date) ? original.date : valor.date!,
+      type: valor.type!,
+      description: valor.description!,
+      cost: valor.cost!,
+      observations: valor.observations || null,
+      nextMaintenanceDate: mismaFecha(original.nextMaintenanceDate, valor.nextMaintenanceDate)
+        ? original.nextMaintenanceDate
+        : (valor.nextMaintenanceDate || null),
+      serviceProvider: valor.serviceProvider || null,
+    }).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.notificationService.showSuccess('Mantenimiento actualizado correctamente.');
+        this.dialogRef.close(true);
+      },
+      error: (err) => {
+        this.guardando = false;
+        const validation = extractValidationErrors(err);
+        if (validation.length > 0) {
+          this.validationErrors = validation;
+        } else {
+          this.notificationService.showError(extractErrorMessage(err, 'No se pudo actualizar el mantenimiento.'));
         }
       },
     });

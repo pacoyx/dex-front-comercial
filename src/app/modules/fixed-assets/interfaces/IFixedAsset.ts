@@ -149,6 +149,17 @@ export interface ICreateFixedAssetMaintenanceRequest {
   estimatedEndDate?: string | null;
 }
 
+/** Solo datos básicos: la parada del activo (fuera de servicio / fechas de fin) no se edita aquí. */
+export interface IUpdateFixedAssetMaintenanceRequest {
+  date: string;
+  type: number;
+  description: string;
+  cost: number;
+  observations?: string | null;
+  nextMaintenanceDate?: string | null;
+  serviceProvider?: string | null;
+}
+
 export interface IFinishFixedAssetMaintenanceRequest {
   actualEndDate: string;
   finalCost?: number | null;

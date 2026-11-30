@@ -167,6 +167,20 @@
     margin-top: 10px;
 }
 
+.timeline-item__acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.timeline-item__spinner {
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
 .status-chip {
     display: inline-flex;
     align-items: center;

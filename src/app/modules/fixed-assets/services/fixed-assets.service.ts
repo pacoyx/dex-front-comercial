@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { from, Observable, switchMap } from 'rxjs';
+import { comprimirImagen } from '../../../core/utils/image-compression.util';
 import { environment } from '../../../../environments/environment';
 import { IResponseGeneric } from '../../../core/interfaces/IShared';
 import {
@@ -18,6 +19,7 @@ import {
   IFixedAssetHistoryFilters,
   IFixedAssetHistoryReport,
   IReassignFixedAssetRequest,
+  IUpdateFixedAssetMaintenanceRequest,
   IUpdateFixedAssetRequest,
 } from '../interfaces/IFixedAsset';
 
@@ -73,15 +75,27 @@ export class FixedAssetsService {
     );
   }
 
+  /** Edita los datos básicos de un mantenimiento ya registrado (no cambia la parada ni el estado del activo). */
+  actualizarMantenimiento(maintenanceId: number, req: IUpdateFixedAssetMaintenanceRequest): Observable<IResponseGeneric<IFixedAssetMaintenance>> {
+    return this.http.put<IResponseGeneric<IFixedAssetMaintenance>>(
+      `${this.apiUrl}${environment.EPFixedAssets}/maintenances/${maintenanceId}`, req
+    );
+  }
+
   /**
    * Un archivo por request; la subida de varios se hace secuencialmente
    * desde el componente (mismo patron que las fotos de revision de guias de recojo).
+   * Las imágenes se comprimen antes en el navegador (~1600 px, JPEG); los PDF se suben tal cual.
    */
   agregarAdjuntoMantenimiento(maintenanceId: number, file: File): Observable<IResponseGeneric<IFixedAssetMaintenanceAttachment>> {
-    const formData = new FormData();
-    formData.append('file', file);
-    return this.http.post<IResponseGeneric<IFixedAssetMaintenanceAttachment>>(
-      `${this.apiUrl}${environment.EPFixedAssets}/maintenances/${maintenanceId}/attachments`, formData
+    return from(comprimirImagen(file)).pipe(
+      switchMap((archivo) => {
+        const formData = new FormData();
+        formData.append('file', archivo);
+        return this.http.post<IResponseGeneric<IFixedAssetMaintenanceAttachment>>(
+          `${this.apiUrl}${environment.EPFixedAssets}/maintenances/${maintenanceId}/attachments`, formData
+        );
+      })
     );
   }
 

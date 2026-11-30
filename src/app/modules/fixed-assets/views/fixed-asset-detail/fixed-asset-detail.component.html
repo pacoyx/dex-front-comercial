@@ -157,10 +157,32 @@
                     }
                 </div>
                 }
+                @if (evento.type === 'maintenance' && evento.maintenance && puedeModificarMantenimientos) {
+                <div class="timeline-item__acciones">
+                    <button mat-stroked-button type="button" (click)="editarMantenimiento(evento.maintenance)"
+                        [disabled]="subiendoAdjuntosId === evento.maintenance.id">
+                        <mat-icon>edit</mat-icon>
+                        Editar
+                    </button>
+                    <button mat-stroked-button type="button" (click)="seleccionarAdjuntos(evento.maintenance)"
+                        [disabled]="subiendoAdjuntosId !== null"
+                        matTooltip="Agregar fotos, informes o facturas (jpg, png, webp, pdf)">
+                        @if (subiendoAdjuntosId === evento.maintenance.id) {
+                        <mat-spinner diameter="16" class="timeline-item__spinner"></mat-spinner>
+                        } @else {
+                        <mat-icon>upload_file</mat-icon>
+                        }
+                        {{ subiendoAdjuntosId === evento.maintenance.id ? progresoAdjuntos : 'Adjuntar' }}
+                    </button>
+                </div>
+                }
             </mat-card-content>
         </mat-card>
         }
     </div>
+
+    <input #inputAdjuntosMantenimiento type="file" accept="image/jpeg,image/png,image/webp,application/pdf"
+        multiple hidden (change)="onAdjuntosSeleccionados($event)">
 
 </div>
 }
