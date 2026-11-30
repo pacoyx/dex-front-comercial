@@ -21,6 +21,7 @@ import { CustomerType, IAccountSummary, IBillingProfileRequest, ICustomer, ICust
 import { DialogFormContactoComponent } from './components/dialog-form-contacto/dialog-form-contacto.component';
 import { GestionTarifasComponent } from '../../tarifas-cliente/components/gestion-tarifas/gestion-tarifas.component';
 import { PortalClienteTabComponent } from './components/portal-cliente-tab/portal-cliente-tab.component';
+import { SedesAreasTabComponent } from './components/sedes-areas-tab/sedes-areas-tab.component';
 
 @Component({
   selector: 'app-ficha-cliente',
@@ -28,7 +29,7 @@ import { PortalClienteTabComponent } from './components/portal-cliente-tab/porta
   imports: [
     ReactiveFormsModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatCardModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatSlideToggleModule, MatTableModule, MatTabsModule, MatTooltipModule, CurrencyPipe, LoadingComponent,
-    GestionTarifasComponent, PortalClienteTabComponent,
+    GestionTarifasComponent, PortalClienteTabComponent, SedesAreasTabComponent,
   ],
   templateUrl: './ficha-cliente.component.html',
   styleUrl: './ficha-cliente.component.css'
@@ -65,9 +66,14 @@ export class FichaClienteComponent implements OnInit {
   resumen: IAccountSummary | null = null;
   loadingResumen = false;
 
-  /** Pestaña inicial; se puede elegir con ?tab=facturacion|tarifas|portal (p. ej. desde Portal Clientes). */
-  private static readonly TAB_INDEX: Record<string, number> = { facturacion: 0, tarifas: 1, portal: 2 };
+  /** Pestaña inicial; se puede elegir con ?tab=facturacion|tarifas|portal|sedes (p. ej. desde Portal Clientes). */
+  private static readonly TAB_INDEX: Record<string, number> = { facturacion: 0, tarifas: 1, portal: 2, sedes: 3 };
   selectedTabIndex = 0;
+
+  /** La pestaña "Sedes y áreas" solo aplica a clientes de tipo Empresa. */
+  get esEmpresa(): boolean {
+    return Number(this.cliente?.customerType) === CustomerType.Company;
+  }
 
   constructor(private fb: FormBuilder) {
     this.frmPerfil = this.fb.group({

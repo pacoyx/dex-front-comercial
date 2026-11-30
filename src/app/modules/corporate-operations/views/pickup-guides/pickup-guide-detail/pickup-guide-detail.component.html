@@ -88,6 +88,18 @@
                                 <span class="resumen-label">Cliente</span>
                                 <span class="resumen-value">{{ guide.customerName }}</span>
                             </div>
+                            @if (guide.customerSiteName) {
+                            <div class="resumen-item">
+                                <span class="resumen-label">Sede</span>
+                                <span class="resumen-value">{{ guide.customerSiteName }}</span>
+                            </div>
+                            }
+                            @if (guide.customerAreaName) {
+                            <div class="resumen-item">
+                                <span class="resumen-label">Área</span>
+                                <span class="resumen-value">{{ guide.customerAreaName }}</span>
+                            </div>
+                            }
                             <div class="resumen-item">
                                 <span class="resumen-label">Fecha de Recojo</span>
                                 <span class="resumen-value">{{ guide.pickupDate | date:'dd/MM/yyyy' }}</span>

@@ -288,6 +288,9 @@ export const environment = {
     EPCustomerUsersAdmin: 'api/corporate-operations/customer-users', // /{id}/reset-password
     // portal-enable, portal-status, portal-admin/regenerate-activation-link cuelgan de EPCustomersBase
 
+    // Sedes y areas de clientes empresa (pestana "Sedes y áreas" de la ficha del cliente)
+    EPCustomerSites: 'api/customer-sites', // GET ?customerId=, POST, PUT /{id}, POST /{siteId}/areas, PUT /areas/{areaId}
+
     // Cuentas de Correo (credenciales SMTP por Operacion)
     EPEmailAccounts: 'api/email-accounts',
 

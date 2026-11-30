@@ -139,6 +139,9 @@ export interface IResendEmailResult {
 export interface IPickupGuide extends IPickupGuideSummary {
   observation: string | null;
   customerPriceListId: number;
+  /** Sede/area del cliente empresa elegida en PickupMobile (null si no aplica). */
+  customerSiteName?: string | null;
+  customerAreaName?: string | null;
   updatedAt: string | null;
   employeeId: number | null;
   employeeName: string | null;

@@ -303,6 +303,14 @@
         </div>
     </mat-tab>
 
+    @if (esEmpresa) {
+    <mat-tab label="Sedes y áreas">
+        <div class="tab-panel">
+            <app-sedes-areas-tab [customerId]="customerId"></app-sedes-areas-tab>
+        </div>
+    </mat-tab>
+    }
+
     </mat-tab-group>
 
     }

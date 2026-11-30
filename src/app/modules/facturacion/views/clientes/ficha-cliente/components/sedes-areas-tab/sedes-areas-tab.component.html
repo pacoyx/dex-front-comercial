@@ -1,0 +1,94 @@
+<div class="sedes-tab">
+
+    <div class="sedes-tab__header">
+        <p class="sedes-tab__help">
+            <mat-icon>info</mat-icon>
+            Las sedes y áreas activas aparecen al registrar guías de recojo en PickupMobile. Si hay una sola, se selecciona sola.
+        </p>
+        <button mat-flat-button color="primary" (click)="nuevaSede()">
+            <mat-icon>add</mat-icon>
+            Nueva sede
+        </button>
+    </div>
+
+    @if (loading) {
+    <div class="loading-row">
+        <app-loading></app-loading>
+        <span>Cargando sedes...</span>
+    </div>
+    } @else if (sedes.length === 0) {
+    <div class="empty-state">
+        <mat-icon>apartment</mat-icon>
+        <p>Este cliente aún no tiene sedes registradas.</p>
+    </div>
+    } @else {
+
+    <div class="sedes-list">
+        @for (sede of sedes; track sede.id) {
+        <mat-card class="sede-card" appearance="outlined" [class.is-inactive]="!sede.isActive">
+
+            <div class="sede-card__header">
+                <mat-icon class="sede-card__icon">apartment</mat-icon>
+                <div class="sede-card__info">
+                    <div class="sede-card__title">
+                        <span class="sede-card__name">{{ sede.name }}</span>
+                        @if (!sede.isActive) {
+                        <span class="tag-inactiva">Inactiva</span>
+                        }
+                    </div>
+                    <span class="sede-card__address">{{ sede.address || 'Sin dirección' }}</span>
+                </div>
+                <div class="sede-card__actions">
+                    <button mat-icon-button matTooltip="Editar sede" (click)="editarSede(sede)" aria-label="Editar sede">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button [matTooltip]="sede.isActive ? 'Desactivar sede' : 'Activar sede'"
+                        [disabled]="procesandoKey === 's-' + sede.id" (click)="cambiarEstadoSede(sede)"
+                        [attr.aria-label]="sede.isActive ? 'Desactivar sede' : 'Activar sede'">
+                        <mat-icon>{{ sede.isActive ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <div class="areas">
+                <div class="areas__header">
+                    <span class="areas__label">Áreas ({{ sede.areas.length }})</span>
+                    <button mat-button (click)="agregarArea(sede)">
+                        <mat-icon>add</mat-icon>
+                        Agregar área
+                    </button>
+                </div>
+
+                @if (sede.areas.length === 0) {
+                <span class="areas__empty">Sin áreas registradas.</span>
+                } @else {
+                <ul class="areas__list">
+                    @for (area of sede.areas; track area.id) {
+                    <li class="area-item" [class.is-inactive]="!area.isActive">
+                        <mat-icon class="area-item__icon">meeting_room</mat-icon>
+                        <span class="area-item__name">{{ area.name }}</span>
+                        @if (!area.isActive) {
+                        <span class="tag-inactiva">Inactiva</span>
+                        }
+                        <span class="area-item__spacer"></span>
+                        <button mat-icon-button class="btn-sm" matTooltip="Editar área" (click)="editarArea(sede, area)" aria-label="Editar área">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button class="btn-sm" [matTooltip]="area.isActive ? 'Desactivar área' : 'Activar área'"
+                            [disabled]="procesandoKey === 'a-' + area.id" (click)="cambiarEstadoArea(area)"
+                            [attr.aria-label]="area.isActive ? 'Desactivar área' : 'Activar área'">
+                            <mat-icon>{{ area.isActive ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                        </button>
+                    </li>
+                    }
+                </ul>
+                }
+            </div>
+
+        </mat-card>
+        }
+    </div>
+
+    }
+
+</div>
