@@ -213,6 +213,28 @@
                         <b>{{ (resultado.pivot.columnTotals[service.serviceItemId] ?? 0) | number:'1.2-2' }}</b>
                     </td>
                 </ng-container>
+
+                <ng-container [matColumnDef]="'qty_' + service.serviceItemId">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric">
+                        {{ (resultado.pivot.columnTotals[service.serviceItemId] ?? 0) | number:'1.2-2' }}
+                    </td>
+                </ng-container>
+
+                <ng-container [matColumnDef]="'price_' + service.serviceItemId">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric">
+                        @if (pivotUnitPrice(service.serviceItemId) !== null) {
+                        {{ pivotUnitPrice(service.serviceItemId) | currency:' ':'symbol':'0.2-2' }}
+                        } @else {
+                        —
+                        }
+                    </td>
+                </ng-container>
+
+                <ng-container [matColumnDef]="'amount_' + service.serviceItemId">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric">
+                        <b>{{ pivotAmount(service.serviceItemId) | currency:' ':'symbol':'0.2-2' }}</b>
+                    </td>
+                </ng-container>
                 }
 
                 <ng-container matColumnDef="rowTotal">
@@ -221,9 +243,41 @@
                     <td mat-footer-cell *matFooterCellDef class="col-numeric"> <b>{{ resultado.pivot.grandTotal | number:'1.2-2' }}</b> </td>
                 </ng-container>
 
+                <!-- Filas de pie adicionales: separador, cantidad total, precio unitario e importe -->
+                <ng-container matColumnDef="summary_spacer">
+                    <td mat-footer-cell *matFooterCellDef [attr.colspan]="pivotColumns.length"></td>
+                </ng-container>
+
+                <ng-container matColumnDef="qty_label">
+                    <td mat-footer-cell *matFooterCellDef colspan="4"> Cantidad total </td>
+                </ng-container>
+                <ng-container matColumnDef="qty_total">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric"> {{ resultado.pivot.grandTotal | number:'1.2-2' }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="price_label">
+                    <td mat-footer-cell *matFooterCellDef colspan="4"> Precio unitario </td>
+                </ng-container>
+                <ng-container matColumnDef="price_total">
+                    <td mat-footer-cell *matFooterCellDef></td>
+                </ng-container>
+
+                <ng-container matColumnDef="amount_label">
+                    <td mat-footer-cell *matFooterCellDef colspan="4"> <b>Importe</b> </td>
+                </ng-container>
+                <ng-container matColumnDef="amount_total">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric">
+                        <b>{{ pivotGrandAmount | currency:' ':'symbol':'0.2-2' }}</b>
+                    </td>
+                </ng-container>
+
                 <tr mat-header-row *matHeaderRowDef="pivotColumns" class="cabecera"></tr>
                 <tr mat-row *matRowDef="let row; columns: pivotColumns;"></tr>
                 <tr mat-footer-row *matFooterRowDef="pivotColumns" class="fila-total"></tr>
+                <tr mat-footer-row *matFooterRowDef="['summary_spacer']" class="fila-separador"></tr>
+                <tr mat-footer-row *matFooterRowDef="pivotSummaryColumns('qty')" class="fila-resumen"></tr>
+                <tr mat-footer-row *matFooterRowDef="pivotSummaryColumns('price')" class="fila-resumen"></tr>
+                <tr mat-footer-row *matFooterRowDef="pivotSummaryColumns('amount')" class="fila-total"></tr>
 
                 <tr class="mat-row" *matNoDataRow>
                     <td class="mat-cell sin-datos" [attr.colspan]="pivotColumns.length">

@@ -58,6 +58,12 @@ export interface IValuationReportPivot {
   rows: IValuationReportPivotRow[];
   columnTotals: Record<number, number | undefined>;
   grandTotal: number;
+  /** Precio de tarifa por serviceItemId (null = servicio sin precio). */
+  columnUnitPrices: Record<number, number | null | undefined>;
+  /** Cantidad total x precio, por serviceItemId. */
+  columnAmounts: Record<number, number | undefined>;
+  /** Suma de importes. */
+  grandAmount: number;
 }
 
 export interface IValuationReportResponse {

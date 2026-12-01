@@ -153,6 +153,21 @@
     font-weight: 600;
 }
 
+/* Fila vacía entre TOTAL y el resumen de cantidad / precio / importe */
+.detail-table tr.fila-separador {
+    height: 16px;
+    background: transparent;
+}
+
+.detail-table tr.fila-separador td {
+    border: none;
+    padding: 0;
+}
+
+.detail-table tr.fila-resumen td:first-child {
+    font-weight: 500;
+}
+
 .col-numeric {
     text-align: right !important;
 }

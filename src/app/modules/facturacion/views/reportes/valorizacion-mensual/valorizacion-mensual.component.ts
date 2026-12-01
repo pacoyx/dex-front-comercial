@@ -102,6 +102,30 @@ export class ValorizacionMensualComponent {
     return ['fecha', 'guiaFisica', 'sede', 'area', ...this.resultado.pivot.services.map(s => 'srv_' + s.serviceItemId), 'rowTotal'];
   }
 
+  /**
+   * Columnas de las filas de pie adicionales (cantidad / precio / importe). Cada fila de pie de
+   * mat-table necesita sus propias columnas: la etiqueta ocupa (colspan) fecha + guía + sede + área.
+   */
+  pivotSummaryColumns(prefix: 'qty' | 'price' | 'amount'): string[] {
+    if (!this.resultado) {
+      return [];
+    }
+    return [prefix + '_label', ...this.resultado.pivot.services.map(s => prefix + '_' + s.serviceItemId), prefix + '_total'];
+  }
+
+  // Lecturas tolerantes: un backend anterior puede no enviar columnUnitPrices/columnAmounts/grandAmount.
+  pivotUnitPrice(serviceItemId: number): number | null {
+    return this.resultado?.pivot.columnUnitPrices?.[serviceItemId] ?? null;
+  }
+
+  pivotAmount(serviceItemId: number): number {
+    return this.resultado?.pivot.columnAmounts?.[serviceItemId] ?? 0;
+  }
+
+  get pivotGrandAmount(): number {
+    return this.resultado?.pivot.grandAmount ?? 0;
+  }
+
   displayCustomerFn(customer: ICompanySearchResult | string): string {
     return typeof customer === 'string' ? customer : (customer?.businessName ?? '');
   }
