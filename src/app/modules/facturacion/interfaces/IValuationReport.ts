@@ -2,12 +2,30 @@ export interface IValuationReportFilters {
   customerId: number;
   fromDate: string;
   toDate: string;
+  customerSiteId?: number | null;
+  customerAreaId?: number | null;
+}
+
+export interface IValuationReportArea {
+  id: number;
+  name: string;
+  isActive: boolean;
+}
+
+/** Sede del cliente con sus áreas (incluye inactivas). */
+export interface IValuationReportSite {
+  id: number;
+  name: string;
+  isActive: boolean;
+  areas: IValuationReportArea[];
 }
 
 export interface IValuationReportGuideRow {
   id: number;
   guideNumber: string;
   physicalGuideNumber: string | null;
+  customerSiteName: string | null;
+  customerAreaName: string | null;
   pickupDate: string;
   status: string;
   totalAmount: number;
@@ -24,6 +42,8 @@ export interface IValuationReportServiceColumn {
 export interface IValuationReportPivotRow {
   date: string;
   physicalGuideNumber: string | null;
+  customerSiteName: string | null;
+  customerAreaName: string | null;
   /**
    * Indexado por serviceItemId (las claves llegan como string por ser JSON, se accede
    * igual con numero). Si un servicio no tuvo movimiento en esa fecha, la clave no viene

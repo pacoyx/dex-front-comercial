@@ -7,11 +7,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
-import { Observable, debounceTime, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, Subscription, debounceTime, map, of, startWith, switchMap } from 'rxjs';
 import { CustomDateAdapter } from '../../../../../core/configGlobal/custom-date-adapter';
 import { CUSTOM_DATE_FORMATS } from '../../../../../core/configGlobal/custom-date-formats';
 import { NotificationsSystemService } from '../../../../../core/services/notifications-system.service';
@@ -19,7 +20,7 @@ import { LoadingComponent } from '../../../../../core/components/loading/loading
 import { ClientesService } from '../../../services/clientes.service';
 import { ValuationReportService } from '../../../services/valuation-report.service';
 import { ICompanySearchResult } from '../../../interfaces/ICustomer';
-import { IValuationReportFilters, IValuationReportResponse } from '../../../interfaces/IValuationReport';
+import { IValuationReportArea, IValuationReportFilters, IValuationReportResponse, IValuationReportSite } from '../../../interfaces/IValuationReport';
 import { extractErrorMessage, extractValidationErrors } from '../../../shared/http-error.util';
 import { descargarArchivo } from '../../../shared/file-download.util';
 
@@ -36,7 +37,7 @@ const ESTADO_META: Record<string, { label: string; color: string }> = {
   standalone: true,
   imports: [
     MatButtonModule, MatIconModule, MatCardModule, MatFormFieldModule, MatInputModule,
-    MatAutocompleteModule, MatTableModule, MatDatepickerModule, MatTooltipModule,
+    MatAutocompleteModule, MatSelectModule, MatTableModule, MatDatepickerModule, MatTooltipModule,
     ReactiveFormsModule, FormsModule,
     AsyncPipe, CurrencyPipe, DatePipe, DecimalPipe, TitleCasePipe, NgFor, LoadingComponent,
   ],
@@ -62,7 +63,13 @@ export class ValorizacionMensualComponent {
   filteredCustomers!: Observable<ICompanySearchResult[]>;
   selectedCustomerId: number | null = null;
 
-  guideColumns: string[] = ['guideNumber', 'pickupDate', 'status', 'totalAmount', 'hasPhysicalGuidePhoto'];
+  sites: IValuationReportSite[] = [];
+  loadingSites = false;
+  selectedSiteId: number | null = null;
+  selectedAreaId: number | null = null;
+  private sitesSub: Subscription | null = null;
+
+  guideColumns: string[] = ['guideNumber', 'sede', 'area', 'pickupDate', 'status', 'totalAmount', 'hasPhysicalGuidePhoto'];
 
   resultado: IValuationReportResponse | null = null;
   private filtrosConsultados: IValuationReportFilters | null = null;
@@ -92,7 +99,7 @@ export class ValorizacionMensualComponent {
     if (!this.resultado) {
       return [];
     }
-    return ['fecha', 'guiaFisica', ...this.resultado.pivot.services.map(s => 'srv_' + s.serviceItemId), 'rowTotal'];
+    return ['fecha', 'guiaFisica', 'sede', 'area', ...this.resultado.pivot.services.map(s => 'srv_' + s.serviceItemId), 'rowTotal'];
   }
 
   displayCustomerFn(customer: ICompanySearchResult | string): string {
@@ -101,12 +108,64 @@ export class ValorizacionMensualComponent {
 
   onCustomerSelected(event: { option: { value: ICompanySearchResult } }): void {
     this.selectedCustomerId = event.option.value.customerId;
+    this.cargarSedes(this.selectedCustomerId);
   }
 
   clearCustomer(event: Event): void {
     event.stopPropagation();
     this.customerControl.setValue('');
     this.selectedCustomerId = null;
+    this.resetSedes();
+    this.resultado = null;
+    this.filtrosConsultados = null;
+  }
+
+  /** Áreas de la sede seleccionada (vacío si no hay sede elegida). */
+  get areasDeSede(): IValuationReportArea[] {
+    if (this.selectedSiteId == null) {
+      return [];
+    }
+    return this.sites.find(s => s.id === this.selectedSiteId)?.areas ?? [];
+  }
+
+  private resetSedes(): void {
+    this.sitesSub?.unsubscribe();
+    this.sitesSub = null;
+    this.loadingSites = false;
+    this.sites = [];
+    this.selectedSiteId = null;
+    this.selectedAreaId = null;
+  }
+
+  private cargarSedes(customerId: number): void {
+    this.resetSedes();
+    this.loadingSites = true;
+    this.sitesSub = this.valuationReportService.obtenerSedes(customerId).subscribe({
+      next: (resp) => {
+        this.sites = resp.data ?? [];
+        this.loadingSites = false;
+      },
+      error: (err) => {
+        this.sites = [];
+        this.loadingSites = false;
+        this.notificationService.showError(extractErrorMessage(err, 'Ocurrió un error al cargar las sedes del cliente.'));
+      },
+    });
+  }
+
+  onSiteChange(siteId: number | null): void {
+    this.selectedSiteId = siteId;
+    this.selectedAreaId = null;
+    this.invalidarConsulta();
+  }
+
+  onAreaChange(areaId: number | null): void {
+    this.selectedAreaId = areaId;
+    this.invalidarConsulta();
+  }
+
+  /** Al cambiar sede/área tras consultar, se descarta el resultado para que las descargas no usen filtros viejos. */
+  private invalidarConsulta(): void {
     this.resultado = null;
     this.filtrosConsultados = null;
   }
@@ -149,6 +208,8 @@ export class ValorizacionMensualComponent {
       customerId: this.selectedCustomerId,
       fromDate: this.formatearFecha(start),
       toDate: this.formatearFecha(end),
+      customerSiteId: this.selectedSiteId,
+      customerAreaId: this.selectedSiteId != null ? this.selectedAreaId : null,
     };
   }
 
@@ -184,6 +245,7 @@ export class ValorizacionMensualComponent {
     this.rangeFrm.reset();
     this.customerControl.setValue('');
     this.selectedCustomerId = null;
+    this.resetSedes();
     this.resultado = null;
     this.filtrosConsultados = null;
     this.validationErrors = [];

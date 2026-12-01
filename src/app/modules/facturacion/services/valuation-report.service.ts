@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { IResponseGeneric } from '../interfaces/ICatalogos';
-import { IValuationReportFilters, IValuationReportResponse } from '../interfaces/IValuationReport';
+import { IValuationReportFilters, IValuationReportResponse, IValuationReportSite } from '../interfaces/IValuationReport';
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +15,26 @@ export class ValuationReportService {
   constructor(private http: HttpClient) { }
 
   private construirParams(filtros: IValuationReportFilters): Record<string, string> {
-    return {
+    const params: Record<string, string> = {
       customerId: String(filtros.customerId),
       fromDate: filtros.fromDate,
       toDate: filtros.toDate,
     };
+    if (filtros.customerSiteId != null) {
+      params['customerSiteId'] = String(filtros.customerSiteId);
+    }
+    if (filtros.customerAreaId != null) {
+      params['customerAreaId'] = String(filtros.customerAreaId);
+    }
+    return params;
+  }
+
+  obtenerSedes(customerId: number): Observable<IResponseGeneric<IValuationReportSite[]>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.get<IResponseGeneric<IValuationReportSite[]>>(`${this.apiUrl}${environment.EPValuationReportSites}`, {
+      headers,
+      params: { customerId: String(customerId) },
+    });
   }
 
   consultar(filtros: IValuationReportFilters): Observable<IResponseGeneric<IValuationReportResponse>> {

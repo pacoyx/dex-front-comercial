@@ -102,6 +102,11 @@
     min-width: 220px;
 }
 
+.campo-sede {
+    flex: 0 1 200px;
+    min-width: 160px;
+}
+
 .filtros-acciones {
     display: flex;
     gap: 8px;

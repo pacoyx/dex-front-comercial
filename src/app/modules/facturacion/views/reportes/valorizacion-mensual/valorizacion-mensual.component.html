@@ -41,6 +41,29 @@
                 </mat-autocomplete>
             </mat-form-field>
 
+            @if (sites.length > 0) {
+            <mat-form-field appearance="outline" class="campo-sede">
+                <mat-label>Sede</mat-label>
+                <mat-select [value]="selectedSiteId" (selectionChange)="onSiteChange($event.value)">
+                    <mat-option [value]="null">Todas</mat-option>
+                    @for (site of sites; track site.id) {
+                    <mat-option [value]="site.id">{{ site.name }}@if (!site.isActive) { (inactiva)}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="campo-sede">
+                <mat-label>Área</mat-label>
+                <mat-select [value]="selectedAreaId" (selectionChange)="onAreaChange($event.value)"
+                    [disabled]="selectedSiteId === null">
+                    <mat-option [value]="null">Todas</mat-option>
+                    @for (area of areasDeSede; track area.id) {
+                    <mat-option [value]="area.id">{{ area.name }}@if (!area.isActive) { (inactiva)}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            }
+
             <mat-form-field appearance="outline">
                 <mat-label>Rango de fechas</mat-label>
                 <mat-date-range-input [formGroup]="rangeFrm" [rangePicker]="picker">
@@ -88,6 +111,16 @@
                 <ng-container matColumnDef="guideNumber">
                     <th mat-header-cell *matHeaderCellDef> N° Guía </th>
                     <td mat-cell *matCellDef="let g"> {{ g.physicalGuideNumber || '—' }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="sede">
+                    <th mat-header-cell *matHeaderCellDef> Sede </th>
+                    <td mat-cell *matCellDef="let g"> {{ g.customerSiteName || '—' }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="area">
+                    <th mat-header-cell *matHeaderCellDef> Área </th>
+                    <td mat-cell *matCellDef="let g"> {{ g.customerAreaName || '—' }} </td>
                 </ng-container>
 
                 <ng-container matColumnDef="pickupDate">
@@ -153,6 +186,18 @@
                 <ng-container matColumnDef="guiaFisica">
                     <th mat-header-cell *matHeaderCellDef> Guía física </th>
                     <td mat-cell *matCellDef="let row"> {{ row.physicalGuideNumber || '—' }} </td>
+                    <td mat-footer-cell *matFooterCellDef></td>
+                </ng-container>
+
+                <ng-container matColumnDef="sede">
+                    <th mat-header-cell *matHeaderCellDef> Sede </th>
+                    <td mat-cell *matCellDef="let row"> {{ row.customerSiteName || '—' }} </td>
+                    <td mat-footer-cell *matFooterCellDef></td>
+                </ng-container>
+
+                <ng-container matColumnDef="area">
+                    <th mat-header-cell *matHeaderCellDef> Área </th>
+                    <td mat-cell *matCellDef="let row"> {{ row.customerAreaName || '—' }} </td>
                     <td mat-footer-cell *matFooterCellDef></td>
                 </ng-container>
 

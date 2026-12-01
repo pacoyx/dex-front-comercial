@@ -235,6 +235,7 @@ export const environment = {
     EPValuationReportPhotosPdf: 'api/invoices/valuation-report/photos-pdf',
     EPValuationReportSummaryPdf: 'api/invoices/valuation-report/summary-pdf',
     EPValuationReportSummaryExcel: 'api/invoices/valuation-report/summary-excel',
+    EPValuationReportSites: 'api/invoices/valuation-report/sites',
 
     // dashboard facturacion
     EPInvoiceDashboard: 'api/invoice-dashboard',
