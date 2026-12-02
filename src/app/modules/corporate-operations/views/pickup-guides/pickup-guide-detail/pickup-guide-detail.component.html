@@ -257,7 +257,8 @@
                         @if (rev.observation) {
                         <p class="observation">{{ rev.observation }}</p>
                         }
-        <table mat-table [dataSource]="rev.details" class="detail-table">
+                        @if (rev.details.length > 0) {
+                        <table mat-table [dataSource]="rev.details" class="detail-table">
 
                             <ng-container matColumnDef="actionType">
                                 <th mat-header-cell *matHeaderCellDef> Tipo </th>
@@ -308,6 +309,9 @@
                             <tr mat-header-row *matHeaderRowDef="revisionDetailColumns" class="cabecera"></tr>
                             <tr mat-row *matRowDef="let row; columns: revisionDetailColumns;"></tr>
                         </table>
+                        } @else {
+                        <p class="observation"><em>Sin cambios en los ítems.</em></p>
+                        }
 
                         @if (rev.photos.length > 0) {
                         <div class="revision-fotos-grid">

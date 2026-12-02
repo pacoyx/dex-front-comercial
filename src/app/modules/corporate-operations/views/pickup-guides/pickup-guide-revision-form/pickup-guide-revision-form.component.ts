@@ -331,8 +331,10 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (lineas.length === 0) {
-      this.errorMessage = 'Debes corregir, agregar o quitar al menos un ítem para registrar la revisión.';
+    // Sin cambios en los ítems se permite una revisión "conforme" si deja evidencia (fotos u observación).
+    const observacion = (this.form.value.observation ?? '').toString().trim();
+    if (lineas.length === 0 && this.fotos.length === 0 && !observacion) {
+      this.errorMessage = 'Agrega cambios en los ítems, fotos de evidencia u observación para registrar la revisión.';
       return;
     }
 
