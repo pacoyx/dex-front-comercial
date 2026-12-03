@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { IEmisionPrevia } from '../../interfaces/IEmisionPrevia';
+import { compartirPdf, crearArchivoPdf } from '../../shared/compartir-pdf.util';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { DialogCategoriasComponent } from '../../components/dialog-categorias/dialog-categorias.component';
@@ -201,8 +202,11 @@ export class RecepcionEmisionComponent implements OnInit, OnDestroy {
   msgValidacion = '';
   isSinCopia = false;
   guiaCreadaId: number | null = null;
+  guiaCreadaNumero = '';
   loadingImprimir = false;
   loadingPdf = false;
+  /** PDF ya generado pendiente de compartir (cuando el navegador pide un segundo toque). */
+  pdfListo: { guiaId: number; archivo: File } | null = null;
 
   subscriptionCategorias!: Subscription;
   subscriptionNumeracion!: Subscription;
@@ -812,6 +816,7 @@ export class RecepcionEmisionComponent implements OnInit, OnDestroy {
           this.loadingSave = false;
           this.blockSave = true;
           this.guiaCreadaId = resp.data.idWorkGuide;
+          this.guiaCreadaNumero = `${resp.data.serieDocumento ?? ''}-${resp.data.numeroDocumento ?? ''}`;
 
           let objDoc: IEmisionDocumento = {
             tipoDoc: resp.data.tipoDocumento,
@@ -876,18 +881,28 @@ export class RecepcionEmisionComponent implements OnInit, OnDestroy {
     });
   }
 
-  verPdfGuiaCreada() {
+  get pdfListoParaCompartir(): boolean {
+    return !!this.pdfListo && this.pdfListo.guiaId === this.guiaCreadaId;
+  }
+
+  compartirPdfGuiaCreada() {
     if (!this.guiaCreadaId || this.loadingPdf) {
       return;
     }
 
+    if (this.pdfListoParaCompartir) {
+      this.compartirArchivoPdf(this.pdfListo!.archivo);
+      return;
+    }
+
+    const guiaId = this.guiaCreadaId;
     this.loadingPdf = true;
-    this.emisionService.obtenerPdfGuia(this.guiaCreadaId).subscribe({
+    this.emisionService.obtenerPdfGuia(guiaId).subscribe({
       next: (blob) => {
         this.loadingPdf = false;
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        const archivo = crearArchivoPdf(blob, `guia-${this.guiaCreadaNumero || guiaId}`);
+        this.pdfListo = { guiaId, archivo };
+        this.compartirArchivoPdf(archivo);
       },
       error: (err) => {
         this.loadingPdf = false;
@@ -895,6 +910,21 @@ export class RecepcionEmisionComponent implements OnInit, OnDestroy {
         this.notificacionService.showError(mensaje);
       }
     });
+  }
+
+  private compartirArchivoPdf(archivo: File) {
+    compartirPdf(archivo, `Guía ${this.guiaCreadaNumero}`)
+      .then((resultado) => {
+        if (resultado === 'requiere-toque') {
+          this.notificacionService.showSuccess('PDF listo. Toca "Compartir" otra vez para enviarlo.');
+          return;
+        }
+        this.pdfListo = null;
+      })
+      .catch(() => {
+        this.pdfListo = null;
+        this.notificacionService.showError('No se pudo compartir el PDF de la guía.');
+      });
   }
 
   searchItems() {

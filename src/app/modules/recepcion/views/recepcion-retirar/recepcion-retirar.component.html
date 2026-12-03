@@ -149,10 +149,10 @@
                         <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="print"></mat-icon>
                         {{loadingReimprimir ? 'Imprimiendo...' : 'Imprimir'}}
                     </button>
-                    <button mat-stroked-button class="accion-btn" (click)="verPdfGuia()"
+                    <button mat-stroked-button class="accion-btn" (click)="compartirPdfGuia()"
                         [disabled]="!guiaRetiroData?.id || loadingPdf">
-                        <mat-icon aria-hidden="false" aria-label="PDF de la guía" fontIcon="picture_as_pdf"></mat-icon>
-                        {{loadingPdf ? 'Generando...' : 'PDF'}}
+                        <mat-icon aria-hidden="false" aria-label="Compartir PDF de la guía" fontIcon="share"></mat-icon>
+                        {{loadingPdf ? 'Generando...' : (pdfListoParaCompartir ? 'Compartir PDF listo' : 'Compartir')}}
                     </button>
                     <mat-slide-toggle class="accion-toggle" [(ngModel)]="isSinCopia"
                         (change)="onChangueToggleSinCopia($event)">

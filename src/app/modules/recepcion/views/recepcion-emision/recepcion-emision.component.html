@@ -357,10 +357,10 @@
             </button>
           </div>
 
-          <button mat-stroked-button color="primary" (click)="verPdfGuiaCreada()"
-            [disabled]="!guiaCreadaId || loadingPdf" matTooltip="Ver PDF de la guía con fotos">
-            <mat-icon>picture_as_pdf</mat-icon>
-            {{ loadingPdf ? 'Generando...' : 'PDF' }}
+          <button mat-stroked-button color="primary" (click)="compartirPdfGuiaCreada()"
+            [disabled]="!guiaCreadaId || loadingPdf" matTooltip="Generar el PDF de la guía con fotos y compartirlo">
+            <mat-icon>share</mat-icon>
+            {{ loadingPdf ? 'Generando...' : (pdfListoParaCompartir ? 'Compartir PDF listo' : 'Compartir') }}
           </button>
         </div>
       </div>

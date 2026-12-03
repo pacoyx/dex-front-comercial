@@ -1,5 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { compartirPdf, crearArchivoPdf } from '../../shared/compartir-pdf.util';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -101,6 +102,8 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
   zapatillasCategoryId: number | null = null;
   loadingReimprimir = false;
   loadingPdf = false;
+  /** PDF ya generado pendiente de compartir (cuando el navegador pide un segundo toque). */
+  pdfListo: { guiaId: number; archivo: File } | null = null;
   loadingFotosInspeccion = false;
   private fotoUrlsInspeccion = new Map<number, string>();
 
@@ -420,18 +423,33 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
     });
   }
 
-  verPdfGuia() {
+  get pdfListoParaCompartir(): boolean {
+    return !!this.pdfListo && this.pdfListo.guiaId === this.guiaRetiroData?.id;
+  }
+
+  private get numeroGuiaRetiro(): string {
+    return `${this.guiaRetiroData?.serieGuia ?? ''}-${this.guiaRetiroData?.numeroGuia ?? ''}`;
+  }
+
+  compartirPdfGuia() {
     if (!this.guiaRetiroData?.id || this.loadingPdf) {
       return;
     }
 
+    if (this.pdfListoParaCompartir) {
+      this.compartirArchivoPdf(this.pdfListo!.archivo);
+      return;
+    }
+
+    const guiaId = this.guiaRetiroData.id;
+    const numero = this.numeroGuiaRetiro;
     this.loadingPdf = true;
-    this.emisionService.obtenerPdfGuia(this.guiaRetiroData.id).subscribe({
+    this.emisionService.obtenerPdfGuia(guiaId).subscribe({
       next: (blob) => {
         this.loadingPdf = false;
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        const archivo = crearArchivoPdf(blob, `guia-${numero}`);
+        this.pdfListo = { guiaId, archivo };
+        this.compartirArchivoPdf(archivo);
       },
       error: (err) => {
         this.loadingPdf = false;
@@ -439,6 +457,21 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
         this.notificacionService.showError(mensaje);
       },
     });
+  }
+
+  private compartirArchivoPdf(archivo: File) {
+    compartirPdf(archivo, `Guía ${this.numeroGuiaRetiro}`)
+      .then((resultado) => {
+        if (resultado === 'requiere-toque') {
+          this.notificacionService.showSuccess('PDF listo. Toca "Compartir" otra vez para enviarlo.');
+          return;
+        }
+        this.pdfListo = null;
+      })
+      .catch(() => {
+        this.pdfListo = null;
+        this.notificacionService.showError('No se pudo compartir el PDF de la guía.');
+      });
   }
 
   recogerPrendaxItem(item: IGuiaRetiroWgdDTO) {
