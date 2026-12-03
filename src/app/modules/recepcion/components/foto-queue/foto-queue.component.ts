@@ -30,6 +30,7 @@ export class FotoQueueComponent implements OnDestroy {
   private inspeccionService = inject(InspeccionService);
 
   @ViewChild('inputCamara') inputCamara!: ElementRef<HTMLInputElement>;
+  @ViewChild('inputGaleria') inputGaleria!: ElementRef<HTMLInputElement>;
 
   cola: FotoQueueItem[] = [];
   subiendoTodo = false;
@@ -45,6 +46,10 @@ export class FotoQueueComponent implements OnDestroy {
 
   abrirCamara(): void {
     this.inputCamara.nativeElement.click();
+  }
+
+  abrirGaleria(): void {
+    this.inputGaleria.nativeElement.click();
   }
 
   onArchivosSeleccionados(event: Event): void {

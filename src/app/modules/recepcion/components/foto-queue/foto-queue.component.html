@@ -6,13 +6,21 @@
 
     <input #inputCamara type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden
         multiple (change)="onArchivosSeleccionados($event)">
+    <input #inputGaleria type="file" accept="image/jpeg,image/png,image/webp" hidden
+        multiple (change)="onArchivosSeleccionados($event)">
 
     <div class="foto-queue__header">
         <span class="foto-queue__titulo">Fotos ({{cola.length}})</span>
-        <button mat-stroked-button (click)="abrirCamara()">
-            <mat-icon>add_a_photo</mat-icon>
-            Tomar otra foto
-        </button>
+        <div class="foto-queue__acciones">
+            <button mat-stroked-button (click)="abrirCamara()">
+                <mat-icon>add_a_photo</mat-icon>
+                Tomar foto
+            </button>
+            <button mat-stroked-button (click)="abrirGaleria()">
+                <mat-icon>photo_library</mat-icon>
+                Galería
+            </button>
+        </div>
     </div>
 
     @if(cola.length > 0){
