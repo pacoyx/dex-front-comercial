@@ -149,11 +149,30 @@
                         <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="print"></mat-icon>
                         {{loadingReimprimir ? 'Imprimiendo...' : 'Imprimir'}}
                     </button>
-                    <button mat-stroked-button class="accion-btn" (click)="compartirPdfGuia()"
-                        [disabled]="!guiaRetiroData?.id || loadingPdf">
-                        <mat-icon aria-hidden="false" aria-label="Compartir PDF de la guía" fontIcon="share"></mat-icon>
-                        {{loadingPdf ? 'Generando...' : (pdfListoParaCompartir ? 'Compartir PDF listo' : 'Compartir')}}
+                    @if(pdfListoParaCompartir){
+                    <button mat-stroked-button class="accion-btn" (click)="compartirPdfGuia(pdfListo!.formato)"
+                        [disabled]="loadingPdf">
+                        <mat-icon aria-hidden="false" aria-label="Compartir guía" fontIcon="share"></mat-icon>
+                        Compartir {{pdfListo!.formato === 'png' ? 'imagen' : 'PDF'}} listo
                     </button>
+                    }@else{
+                    <button mat-stroked-button class="accion-btn" [matMenuTriggerFor]="menuCompartir"
+                        [disabled]="!guiaRetiroData?.id || loadingPdf">
+                        <mat-icon aria-hidden="false" aria-label="Compartir guía" fontIcon="share"></mat-icon>
+                        {{loadingPdf ? 'Generando...' : 'Compartir'}}
+                        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+                    </button>
+                    }
+                    <mat-menu #menuCompartir="matMenu">
+                        <button mat-menu-item (click)="compartirPdfGuia('pdf')">
+                            <mat-icon>picture_as_pdf</mat-icon>
+                            <span>PDF</span>
+                        </button>
+                        <button mat-menu-item (click)="compartirPdfGuia('png')">
+                            <mat-icon>image</mat-icon>
+                            <span>Imagen (PNG)</span>
+                        </button>
+                    </mat-menu>
                     <mat-slide-toggle class="accion-toggle" [(ngModel)]="isSinCopia"
                         (change)="onChangueToggleSinCopia($event)">
                         Sin Copia</mat-slide-toggle>

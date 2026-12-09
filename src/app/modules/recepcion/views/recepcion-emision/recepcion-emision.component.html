@@ -357,11 +357,30 @@
             </button>
           </div>
 
-          <button mat-stroked-button color="primary" (click)="compartirPdfGuiaCreada()"
-            [disabled]="!guiaCreadaId || loadingPdf" matTooltip="Generar el PDF de la guía con fotos y compartirlo">
+          @if(pdfListoParaCompartir){
+          <button mat-stroked-button color="primary" (click)="compartirPdfGuiaCreada(pdfListo!.formato)"
+            [disabled]="loadingPdf">
             <mat-icon>share</mat-icon>
-            {{ loadingPdf ? 'Generando...' : (pdfListoParaCompartir ? 'Compartir PDF listo' : 'Compartir') }}
+            Compartir {{ pdfListo!.formato === 'png' ? 'imagen' : 'PDF' }} listo
           </button>
+          }@else{
+          <button mat-stroked-button color="primary" [matMenuTriggerFor]="menuCompartir"
+            [disabled]="!guiaCreadaId || loadingPdf" matTooltip="Generar la guía con fotos en PDF o imagen y compartirla">
+            <mat-icon>share</mat-icon>
+            {{ loadingPdf ? 'Generando...' : 'Compartir' }}
+            <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+          </button>
+          }
+          <mat-menu #menuCompartir="matMenu">
+            <button mat-menu-item (click)="compartirPdfGuiaCreada('pdf')">
+              <mat-icon>picture_as_pdf</mat-icon>
+              <span>PDF</span>
+            </button>
+            <button mat-menu-item (click)="compartirPdfGuiaCreada('png')">
+              <mat-icon>image</mat-icon>
+              <span>Imagen (PNG)</span>
+            </button>
+          </mat-menu>
         </div>
       </div>
 

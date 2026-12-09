@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { compartirPdf, crearArchivoPdf } from '../../shared/compartir-pdf.util';
+import { compartirPdf, crearArchivoDocumento, FormatoDocumento } from '../../shared/compartir-pdf.util';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -52,7 +53,7 @@ import { DialogAjustarCantidadItemComponent } from '../../components/dialog-ajus
     FormsModule, MatIconModule, MatTableModule, MatCheckboxModule,
     DecimalPipe, MatBottomSheetModule, MatChipsModule, DatePipe,
     TicketVentaComponent, LoadingComponent, AlertDangerComponent,
-    RouterModule, MatSlideToggleModule, MatTooltipModule, MatProgressSpinnerModule
+    RouterModule, MatSlideToggleModule, MatTooltipModule, MatProgressSpinnerModule, MatMenuModule
   ],
   templateUrl: './recepcion-retirar.component.html',
   styleUrl: './recepcion-retirar.component.css'
@@ -102,8 +103,8 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
   zapatillasCategoryId: number | null = null;
   loadingReimprimir = false;
   loadingPdf = false;
-  /** PDF ya generado pendiente de compartir (cuando el navegador pide un segundo toque). */
-  pdfListo: { guiaId: number; archivo: File } | null = null;
+  /** PDF/PNG ya generado pendiente de compartir (cuando el navegador pide un segundo toque). */
+  pdfListo: { guiaId: number; formato: FormatoDocumento; archivo: File } | null = null;
   loadingFotosInspeccion = false;
   private fotoUrlsInspeccion = new Map<number, string>();
 
@@ -431,46 +432,49 @@ export class RecepcionRetirarComponent implements OnInit, OnDestroy {
     return `${this.guiaRetiroData?.serieGuia ?? ''}-${this.guiaRetiroData?.numeroGuia ?? ''}`;
   }
 
-  compartirPdfGuia() {
+  compartirPdfGuia(formato: FormatoDocumento) {
     if (!this.guiaRetiroData?.id || this.loadingPdf) {
       return;
     }
 
-    if (this.pdfListoParaCompartir) {
-      this.compartirArchivoPdf(this.pdfListo!.archivo);
+    if (this.pdfListoParaCompartir && this.pdfListo!.formato === formato) {
+      this.compartirArchivoPdf(this.pdfListo!.archivo, formato);
       return;
     }
 
     const guiaId = this.guiaRetiroData.id;
     const numero = this.numeroGuiaRetiro;
+    const etiqueta = formato === 'png' ? 'la imagen' : 'el PDF';
+    this.pdfListo = null;
     this.loadingPdf = true;
-    this.emisionService.obtenerPdfGuia(guiaId).subscribe({
+    this.emisionService.obtenerDocumentoGuia(guiaId, formato).subscribe({
       next: (blob) => {
         this.loadingPdf = false;
-        const archivo = crearArchivoPdf(blob, `guia-${numero}`);
-        this.pdfListo = { guiaId, archivo };
-        this.compartirArchivoPdf(archivo);
+        const archivo = crearArchivoDocumento(blob, `guia-${numero}`, formato);
+        this.pdfListo = { guiaId, formato, archivo };
+        this.compartirArchivoPdf(archivo, formato);
       },
       error: (err) => {
         this.loadingPdf = false;
-        const mensaje = err?.status === 404 ? 'Guía no encontrada.' : 'No se pudo generar el PDF de la guía.';
+        const mensaje = err?.status === 404 ? 'Guía no encontrada.' : `No se pudo generar ${etiqueta} de la guía.`;
         this.notificacionService.showError(mensaje);
       },
     });
   }
 
-  private compartirArchivoPdf(archivo: File) {
+  private compartirArchivoPdf(archivo: File, formato: FormatoDocumento) {
+    const nombre = formato === 'png' ? 'Imagen' : 'PDF';
     compartirPdf(archivo, `Guía ${this.numeroGuiaRetiro}`)
       .then((resultado) => {
         if (resultado === 'requiere-toque') {
-          this.notificacionService.showSuccess('PDF listo. Toca "Compartir" otra vez para enviarlo.');
+          this.notificacionService.showSuccess(`${nombre} listo. Toca "Compartir" otra vez para enviarlo.`);
           return;
         }
         this.pdfListo = null;
       })
       .catch(() => {
         this.pdfListo = null;
-        this.notificacionService.showError('No se pudo compartir el PDF de la guía.');
+        this.notificacionService.showError(`No se pudo compartir ${formato === 'png' ? 'la imagen' : 'el PDF'} de la guía.`);
       });
   }
 

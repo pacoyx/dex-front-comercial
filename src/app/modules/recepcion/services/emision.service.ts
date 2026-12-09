@@ -154,12 +154,12 @@ export class EmisionService {
   }
 
   /**
-   * PDF de la guia de trabajo (mismo formato que el ticket impreso + fotos de la guia anexas).
-   * Devuelve el blob para que el componente lo abra, lo descargue o lo comparta.
-   * GET api/workGuideMain/{id}/pdf
+   * Documento de la guia de trabajo (mismo formato que el ticket impreso + fotos de la guia anexas),
+   * en PDF o como una sola imagen PNG. Devuelve el blob para que el componente lo descargue o lo comparta.
+   * GET api/workGuideMain/{id}/pdf | api/workGuideMain/{id}/png
    */
-  obtenerPdfGuia(idGuia: number): Observable<Blob> {
-    const url = `${this.apiUrl}${environment.EPReimprimirGuia}/${idGuia}/pdf`;
+  obtenerDocumentoGuia(idGuia: number, formato: 'pdf' | 'png' = 'pdf'): Observable<Blob> {
+    const url = `${this.apiUrl}${environment.EPReimprimirGuia}/${idGuia}/${formato}`;
     return this.http.get(url, { responseType: 'blob' });
   }
 

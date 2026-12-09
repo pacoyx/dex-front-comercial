@@ -1,5 +1,5 @@
 /**
- * Comparte un PDF con el menú "Compartir" del sistema en tablets/celulares (WhatsApp, correo, etc.).
+ * Comparte un PDF o PNG con el menú "Compartir" del sistema en tablets/celulares (WhatsApp, correo, etc.).
  * En PC (sin pantalla táctil como puntero principal) o si el navegador no permite compartir archivos,
  * descarga el PDF.
  */
@@ -23,11 +23,24 @@ export function descargarArchivo(archivo: File): void {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export function crearArchivoPdf(blob: Blob, nombre: string): File {
+/** Formatos en que se puede exportar/compartir el ticket de la guía. */
+export type FormatoDocumento = 'pdf' | 'png';
+
+const TIPOS_MIME: Record<FormatoDocumento, string> = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+};
+
+export function crearArchivoDocumento(blob: Blob, nombre: string, formato: FormatoDocumento): File {
   const nombreSeguro = nombre.replace(/[^\w.-]+/g, '_');
-  return new File([blob], nombreSeguro.endsWith('.pdf') ? nombreSeguro : `${nombreSeguro}.pdf`, {
-    type: 'application/pdf',
+  const extension = `.${formato}`;
+  return new File([blob], nombreSeguro.endsWith(extension) ? nombreSeguro : `${nombreSeguro}${extension}`, {
+    type: TIPOS_MIME[formato],
   });
+}
+
+export function crearArchivoPdf(blob: Blob, nombre: string): File {
+  return crearArchivoDocumento(blob, nombre, 'pdf');
 }
 
 export function puedeCompartirArchivo(archivo: File): boolean {
