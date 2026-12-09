@@ -6,21 +6,13 @@
 
     <input #inputCamara type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden
         multiple (change)="onArchivosSeleccionados($event)">
-    <input #inputGaleria type="file" accept="image/jpeg,image/png,image/webp" hidden
-        multiple (change)="onArchivosSeleccionados($event)">
 
     <div class="foto-queue__header">
         <span class="foto-queue__titulo">Fotos ({{cola.length}})</span>
-        <div class="foto-queue__acciones">
-            <button mat-stroked-button (click)="abrirCamara()">
-                <mat-icon>add_a_photo</mat-icon>
-                Tomar foto
-            </button>
-            <button mat-stroked-button (click)="abrirGaleria()">
-                <mat-icon>photo_library</mat-icon>
-                Galería
-            </button>
-        </div>
+        <button mat-stroked-button (click)="abrirCamara()" [disabled]="subiendoTodo">
+            <mat-icon>add_a_photo</mat-icon>
+            Tomar foto
+        </button>
     </div>
 
     @if(cola.length > 0){
@@ -28,6 +20,12 @@
         @for(item of cola; track item.previewUrl){
         <div class="foto-queue__item">
             <img [src]="item.previewUrl" class="foto-queue__img" alt="Foto en cola">
+
+            @if(item.status === 'subiendo'){
+            <div class="foto-queue__subiendo">
+                <mat-spinner diameter="32"></mat-spinner>
+            </div>
+            }
 
             <div class="foto-queue__estado">
                 @switch(item.status){
@@ -47,7 +45,7 @@
         }
     </div>
     }@else{
-    <div class="foto-queue__vacio">Toca "Tomar otra foto" para empezar a agregar evidencias.</div>
+    <div class="foto-queue__vacio">Toca "Tomar foto" para empezar a agregar evidencias.</div>
     }
 
     @if(cola.length > 0){
@@ -57,8 +55,18 @@
     <button mat-flat-button color="primary" class="foto-queue__guardar" (click)="subirTodo()"
         [disabled]="subiendoTodo || pendientes === 0 || !workGuideId"
         [matTooltip]="!workGuideId ? 'Selecciona una guía para poder guardar' : ''">
-        @if(subiendoTodo){<mat-icon>cached</mat-icon>}
+        @if(subiendoTodo){
+        <span class="foto-queue__guardando">
+            <mat-spinner diameter="18"></mat-spinner>
+            Subiendo foto {{fotoActual}} de {{totalASubir}}...
+        </span>
+        }@else{
         Guardar Fotos ({{pendientes}})
+        }
     </button>
+
+    @if(subiendoTodo){
+    <div class="foto-queue__aviso">No cierres esta ventana hasta que terminen de subirse las fotos.</div>
+    }
 
 </div>

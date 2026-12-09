@@ -17,12 +17,6 @@
     justify-content: space-between;
 }
 
-.foto-queue__acciones {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
 .foto-queue__titulo {
     font-weight: 600;
 }
@@ -79,6 +73,36 @@
 
 .icono-subiendo {
     color: var(--mat-sys-primary);
+    animation: foto-queue-girar 1s linear infinite;
+}
+
+@keyframes foto-queue-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Velo con spinner sobre la foto que se está subiendo. */
+.foto-queue__subiendo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+}
+
+.foto-queue__guardando {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.foto-queue__aviso {
+    font-size: small;
+    text-align: center;
+    color: var(--mat-sys-on-surface-variant);
 }
 
 .icono-ok {

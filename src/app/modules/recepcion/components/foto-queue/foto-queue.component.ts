@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { InspeccionService } from '../../services/inspeccion.service';
 import { extractErrorMessage } from '../../shared/http-error.util';
 
@@ -19,7 +20,7 @@ export interface FotoQueueItem {
 @Component({
   selector: 'app-foto-queue',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
   templateUrl: './foto-queue.component.html',
   styleUrl: './foto-queue.component.css'
 })
@@ -30,10 +31,12 @@ export class FotoQueueComponent implements OnDestroy {
   private inspeccionService = inject(InspeccionService);
 
   @ViewChild('inputCamara') inputCamara!: ElementRef<HTMLInputElement>;
-  @ViewChild('inputGaleria') inputGaleria!: ElementRef<HTMLInputElement>;
 
   cola: FotoQueueItem[] = [];
   subiendoTodo = false;
+  /** Progreso de la subida en curso (para el texto "Subiendo foto X de N"). */
+  fotoActual = 0;
+  totalASubir = 0;
   errorMessage = '';
 
   get pendientes(): number {
@@ -46,10 +49,6 @@ export class FotoQueueComponent implements OnDestroy {
 
   abrirCamara(): void {
     this.inputCamara.nativeElement.click();
-  }
-
-  abrirGaleria(): void {
-    this.inputGaleria.nativeElement.click();
   }
 
   onArchivosSeleccionados(event: Event): void {
@@ -105,6 +104,7 @@ export class FotoQueueComponent implements OnDestroy {
     }
 
     this.subiendoTodo = true;
+    this.totalASubir = pendientes.length;
     this.subirSecuencial(pendientes, 0, onFinalizado);
   }
 
@@ -116,6 +116,7 @@ export class FotoQueueComponent implements OnDestroy {
     }
 
     const item = items[index];
+    this.fotoActual = index + 1;
     item.status = 'subiendo';
     item.errorMessage = undefined;
 
