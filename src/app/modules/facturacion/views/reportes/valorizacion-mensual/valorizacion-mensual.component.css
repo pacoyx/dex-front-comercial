@@ -153,6 +153,12 @@
     font-weight: 600;
 }
 
+/* Total final (importe + IGV) */
+.detail-table tr.fila-total-igv {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+}
+
 /* Fila vacía entre TOTAL y el resumen de cantidad / precio / importe */
 .detail-table tr.fila-separador {
     height: 16px;

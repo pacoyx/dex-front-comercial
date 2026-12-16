@@ -271,6 +271,29 @@
                     </td>
                 </ng-container>
 
+                <!-- IGV y total (importe + IGV): etiqueta ocupa todo menos la columna de total -->
+                <ng-container matColumnDef="igv_label">
+                    <td mat-footer-cell *matFooterCellDef [attr.colspan]="pivotColumns.length - 1">
+                        <b>IGV ({{ pivotIgvRate * 100 | number:'1.0-2' }}%)</b>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="igv_total">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric">
+                        <b>{{ pivotIgvAmount | currency:' ':'symbol':'0.2-2' }}</b>
+                    </td>
+                </ng-container>
+
+                <ng-container matColumnDef="grand_label">
+                    <td mat-footer-cell *matFooterCellDef [attr.colspan]="pivotColumns.length - 1">
+                        <b>Total (Importe + IGV)</b>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="grand_total">
+                    <td mat-footer-cell *matFooterCellDef class="col-numeric">
+                        <b>{{ pivotTotalWithIgv | currency:' ':'symbol':'0.2-2' }}</b>
+                    </td>
+                </ng-container>
+
                 <tr mat-header-row *matHeaderRowDef="pivotColumns" class="cabecera"></tr>
                 <tr mat-row *matRowDef="let row; columns: pivotColumns;"></tr>
                 <tr mat-footer-row *matFooterRowDef="pivotColumns" class="fila-total"></tr>
@@ -278,6 +301,8 @@
                 <tr mat-footer-row *matFooterRowDef="pivotSummaryColumns('qty')" class="fila-resumen"></tr>
                 <tr mat-footer-row *matFooterRowDef="pivotSummaryColumns('price')" class="fila-resumen"></tr>
                 <tr mat-footer-row *matFooterRowDef="pivotSummaryColumns('amount')" class="fila-total"></tr>
+                <tr mat-footer-row *matFooterRowDef="['igv_label', 'igv_total']" class="fila-resumen"></tr>
+                <tr mat-footer-row *matFooterRowDef="['grand_label', 'grand_total']" class="fila-total fila-total-igv"></tr>
 
                 <tr class="mat-row" *matNoDataRow>
                     <td class="mat-cell sin-datos" [attr.colspan]="pivotColumns.length">

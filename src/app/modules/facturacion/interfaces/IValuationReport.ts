@@ -62,8 +62,14 @@ export interface IValuationReportPivot {
   columnUnitPrices: Record<number, number | null | undefined>;
   /** Cantidad total x precio, por serviceItemId. */
   columnAmounts: Record<number, number | undefined>;
-  /** Suma de importes. */
+  /** Suma de importes (subtotal sin IGV). */
   grandAmount: number;
+  /** Tasa de IGV (p. ej. 0.18). */
+  igvRate?: number;
+  /** IGV = grandAmount × igvRate. */
+  igvAmount?: number;
+  /** Total = grandAmount + igvAmount. */
+  totalWithIgv?: number;
 }
 
 export interface IValuationReportResponse {

@@ -126,6 +126,19 @@ export class ValorizacionMensualComponent {
     return this.resultado?.pivot.grandAmount ?? 0;
   }
 
+  // IGV y total calculados en el backend (Invoice:IgvRate); valores por defecto si el backend es anterior.
+  get pivotIgvRate(): number {
+    return this.resultado?.pivot.igvRate ?? 0.18;
+  }
+
+  get pivotIgvAmount(): number {
+    return this.resultado?.pivot.igvAmount ?? Math.round(this.pivotGrandAmount * this.pivotIgvRate * 100) / 100;
+  }
+
+  get pivotTotalWithIgv(): number {
+    return this.resultado?.pivot.totalWithIgv ?? this.pivotGrandAmount + this.pivotIgvAmount;
+  }
+
   displayCustomerFn(customer: ICompanySearchResult | string): string {
     return typeof customer === 'string' ? customer : (customer?.businessName ?? '');
   }
