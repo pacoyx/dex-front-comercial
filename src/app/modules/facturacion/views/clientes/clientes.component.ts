@@ -149,6 +149,8 @@ export class ClientesComponent implements OnInit, AfterViewInit {
 
   nuevoCliente(): void {
     const dialogRef = this.dialog.open(DialogFormRegClienteComponent, {
+      width: '600px',
+      maxWidth: '95vw',
       data: { esNuevo: true, objCliente: null }
     });
 
@@ -161,6 +163,8 @@ export class ClientesComponent implements OnInit, AfterViewInit {
 
   editarCliente(cliente: ICustomer): void {
     const dialogRef = this.dialog.open(DialogFormRegClienteComponent, {
+      width: '600px',
+      maxWidth: '95vw',
       data: { esNuevo: false, objCliente: cliente }
     });
 

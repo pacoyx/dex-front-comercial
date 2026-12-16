@@ -1,74 +1,92 @@
-<h2 mat-dialog-title>
-    <mat-icon>edit_note</mat-icon> {{titulo}}
-</h2>
-<mat-dialog-content>
-    <form [formGroup]="clienteForm">
-        <div style="padding: 5px; display: flex; flex-direction: column;">
-            <mat-form-field appearance="outline">
-                <mat-label>Nombre</mat-label>
-                <input matInput formControlName="firstName">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Apellido</mat-label>
-                <input matInput formControlName="lastName">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Dni / Ruc</mat-label>
-                <input matInput formControlName="docPersonal">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Tipo de Cliente</mat-label>
-                <mat-select formControlName="customerType">
-                    @for (opt of customerTypeOptions; track opt.value) {
-                    <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+<div class="cli-header" mat-dialog-title>
+    <div class="cli-header__icon">
+        <mat-icon>{{ data.esNuevo ? 'person_add' : 'manage_accounts' }}</mat-icon>
+    </div>
+    <div class="cli-header__text">
+        <h2>{{ titulo }}</h2>
+        <span>{{ data.esNuevo ? 'Completa los datos del nuevo cliente' : 'Modifica los datos del cliente' }}</span>
+    </div>
+</div>
+
+<mat-dialog-content class="cli-content">
+    <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" id="clienteForm">
+
+        <section class="cli-section">
+            <h3 class="cli-section__title">Datos del cliente</h3>
+            <div class="cli-grid">
+                <mat-form-field appearance="outline">
+                    <mat-label>Nombre</mat-label>
+                    <mat-icon matPrefix>person</mat-icon>
+                    <input matInput formControlName="firstName" cdkFocusInitial>
+                    @if (clienteForm.get('firstName')?.hasError('required')) {
+                    <mat-error>El nombre es obligatorio</mat-error>
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Código Interno</mat-label>
-                <input matInput formControlName="internalCode">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Teléfono</mat-label>
-                <input matInput formControlName="phone">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Email</mat-label>
-                <input matInput formControlName="email">
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-                <mat-label>Direccion</mat-label>
-                <input matInput formControlName="address">
-            </mat-form-field>
-        </div>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Apellido</mat-label>
+                    <input matInput formControlName="lastName">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>DNI / RUC</mat-label>
+                    <mat-icon matPrefix>badge</mat-icon>
+                    <input matInput formControlName="docPersonal">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Tipo de cliente</mat-label>
+                    <mat-select formControlName="customerType">
+                        @for (opt of customerTypeOptions; track opt.value) {
+                        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="cli-grid__full">
+                    <mat-label>Código interno</mat-label>
+                    <mat-icon matPrefix>tag</mat-icon>
+                    <input matInput formControlName="internalCode">
+                    <mat-hint>Opcional</mat-hint>
+                </mat-form-field>
+            </div>
+        </section>
+
+        <section class="cli-section">
+            <h3 class="cli-section__title">Contacto</h3>
+            <div class="cli-grid">
+                <mat-form-field appearance="outline">
+                    <mat-label>Teléfono</mat-label>
+                    <mat-icon matPrefix>call</mat-icon>
+                    <input matInput formControlName="phone" type="tel" inputmode="tel">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Email</mat-label>
+                    <mat-icon matPrefix>mail</mat-icon>
+                    <input matInput formControlName="email" type="email">
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="cli-grid__full">
+                    <mat-label>Dirección</mat-label>
+                    <mat-icon matPrefix>home</mat-icon>
+                    <input matInput formControlName="address">
+                </mat-form-field>
+            </div>
+        </section>
 
     </form>
 </mat-dialog-content>
 
-<mat-dialog-actions style="display: flex; justify-content: space-evenly;">
-
-    <button mat-fab extended (click)="onCancel()">
-        <mat-icon style="color: red;">cancel</mat-icon>
+<mat-dialog-actions class="cli-actions">
+    <button mat-stroked-button type="button" (click)="onCancel()" [disabled]="loadingSave">
         Cancelar
     </button>
-
-    <!-- 
-    <button mat-button (click)="onSubmit()" [disabled]="clienteForm.invalid">Guardar</button> -->
-
-    @if(loadingSave){
-    <button mat-fab extended>
-        <div style="display: flex; gap: 5px;">
+    <button mat-flat-button type="submit" form="clienteForm" [disabled]="loadingSave || clienteForm.invalid">
+        @if (!loadingSave) {
+        <mat-icon>save</mat-icon>
+        }
+        @if (loadingSave) {
+        <span class="cli-actions__saving">
             <app-loading></app-loading>
             Grabando...
-        </div>
-    </button>
-    }
-
-    @if(!loadingSave){
-    <button mat-fab extended (click)="onSubmit()">
-        <mat-icon>save</mat-icon>
+        </span>
+        } @else {
         Grabar
+        }
     </button>
-    }
-
 </mat-dialog-actions>

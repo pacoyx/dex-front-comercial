@@ -130,7 +130,8 @@ export class MntClientesComponent implements OnInit, AfterViewInit {
 
   editCliente(cliente: IResponseCustomers) {
     const dialogRef = this.dialog.open(DialogFormRegClienteComponent, {
-      width: '400px',
+      width: '600px',
+      maxWidth: '95vw',
       data: { esNuevo: false, objCliente: cliente }
     });
 
@@ -143,7 +144,8 @@ export class MntClientesComponent implements OnInit, AfterViewInit {
 
   nuevoCliente() {
     const dialogRef = this.dialog.open(DialogFormRegClienteComponent, {
-      width: '400px',
+      width: '600px',
+      maxWidth: '95vw',
       data: { esNuevo: true, objCliente: null }
     });
 
