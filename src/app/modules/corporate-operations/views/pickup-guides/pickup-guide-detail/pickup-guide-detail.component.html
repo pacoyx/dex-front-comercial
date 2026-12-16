@@ -25,6 +25,8 @@
                 <mat-icon>edit</mat-icon>
                 Editar
             </button>
+            }
+            @if (canRegisterRevision) {
             <button mat-stroked-button [routerLink]="['/corporate-operations/pickup-guides', guide.id, 'revision', 'new']">
                 <mat-icon>fact_check</mat-icon>
                 Registrar Revisión

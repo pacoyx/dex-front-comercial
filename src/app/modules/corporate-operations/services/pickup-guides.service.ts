@@ -55,6 +55,12 @@ export class PickupGuidesService {
     return this.http.post<IResponseGeneric<unknown>>(`${this.apiUrl}${environment.EPPickupGuides}/${id}/status`, req, { headers });
   }
 
+  /** Regenera la constancia (con revisiones y fotos) y la envía al cliente como corregida. */
+  enviarConstanciaCorregida(id: number): Observable<IResponseGeneric<IResendEmailResult>> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post<IResponseGeneric<IResendEmailResult>>(`${this.apiUrl}${environment.EPPickupGuides}/${id}/corrected-receipt`, {}, { headers });
+  }
+
   reenviarCorreo(id: number): Observable<IResponseGeneric<IResendEmailResult>> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<IResponseGeneric<IResendEmailResult>>(`${this.apiUrl}${environment.EPPickupGuides}/${id}/resend-email`, {}, { headers });

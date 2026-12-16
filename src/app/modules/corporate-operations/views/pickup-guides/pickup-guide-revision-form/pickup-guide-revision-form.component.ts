@@ -44,6 +44,9 @@ function reasonRequiredValidator(group: AbstractControl): ValidationErrors | nul
   return requiereMotivo && !motivo ? { reasonRequired: true } : null;
 }
 
+/** Estados en los que se puede registrar una revisión de cantidades. */
+const REVISABLE_STATUSES: PickupGuideStatus[] = [PickupGuideStatus.Draft, PickupGuideStatus.Collected, PickupGuideStatus.Processed];
+
 @Component({
   selector: 'app-pickup-guide-revision-form',
   standalone: true,
@@ -158,8 +161,8 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
         this.guide = resp.data;
         this.loading = false;
 
-        if (this.guide.status !== PickupGuideStatus.Draft) {
-          this.errorMessage = `Solo se pueden registrar revisiones sobre guías en estado "Borrador". Esta guía está en estado "${this.guide.status}".`;
+        if (!REVISABLE_STATUSES.includes(this.guide.status)) {
+          this.errorMessage = 'Solo se pueden registrar revisiones sobre guías en estado Borrador, Recolectada o Procesada.';
           return;
         }
         this.construirFilas();
@@ -384,14 +387,45 @@ export class PickupGuideRevisionFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  private finalizar(fotosFallidas: number): void {
-    this.guardando = false;
-    this.progresoTexto = '';
+  /** La guía ya tiene constancia enviada: la revisión genera una constancia corregida. */
+  get requiereConstanciaCorregida(): boolean {
+    return !!this.guide && this.guide.status !== PickupGuideStatus.Draft;
+  }
 
+  private finalizar(fotosFallidas: number): void {
     if (fotosFallidas > 0) {
       this.notificationService.showError(`Revisión registrada, pero ${fotosFallidas} foto(s) no se pudieron subir.`);
-    } else {
-      this.notificationService.showSuccess('Revisión registrada correctamente.');
+    }
+
+    if (!this.requiereConstanciaCorregida) {
+      this.terminar(fotosFallidas === 0 ? 'Revisión registrada correctamente.' : null);
+      return;
+    }
+
+    // Se genera después de subir las fotos para que la constancia las incluya como evidencia.
+    this.progresoTexto = 'Generando y enviando constancia corregida...';
+    this.pickupGuidesService.enviarConstanciaCorregida(this.guideId).subscribe({
+      next: (resp) => {
+        if (resp.success) {
+          this.terminar('Revisión registrada y constancia corregida enviada al cliente.');
+        } else {
+          this.notificationService.showError(resp.message);
+          this.terminar(null);
+        }
+      },
+      error: (err) => {
+        this.notificationService.showError(extractErrorMessage(err,
+          'La revisión se registró, pero no se pudo enviar la constancia corregida. Use "Reenviar Constancia" desde la guía.'));
+        this.terminar(null);
+      },
+    });
+  }
+
+  private terminar(mensajeExito: string | null): void {
+    this.guardando = false;
+    this.progresoTexto = '';
+    if (mensajeExito) {
+      this.notificationService.showSuccess(mensajeExito);
     }
     this.router.navigate(['/corporate-operations/pickup-guides', this.guideId]);
   }

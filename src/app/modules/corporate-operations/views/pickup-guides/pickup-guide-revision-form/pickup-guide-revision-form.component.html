@@ -36,6 +36,16 @@
         </div>
     </div>
 
+    @if (requiereConstanciaCorregida && !errorMessage) {
+    <div class="aviso-correccion">
+        <mat-icon>forward_to_inbox</mat-icon>
+        <span>
+            Esta guía ya está <strong>{{ guide.status | pickupGuideStatusLabel }}</strong> y el cliente recibió la constancia.
+            Al guardar la revisión se generará una <strong>constancia corregida</strong> con el detalle de los cambios
+            y las fotos de evidencia, y se enviará por correo al cliente.
+        </span>
+    </div>
+    }
     @if (errorMessage) {
     <div class="mensaje-error">{{ errorMessage }}</div>
     }

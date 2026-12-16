@@ -104,6 +104,11 @@ export class PickupGuideDetailComponent implements OnInit, OnDestroy {
     return this.guide?.status === PickupGuideStatus.Draft;
   }
 
+  /** Revisiones de cantidades: en Borrador, y también en Recolectada/Procesada (constancia corregida). */
+  get canRegisterRevision(): boolean {
+    return !!this.guide && [PickupGuideStatus.Draft, PickupGuideStatus.Collected, PickupGuideStatus.Processed].includes(this.guide.status);
+  }
+
   get canCancel(): boolean {
     return !!this.guide && this.guide.status !== PickupGuideStatus.Cancelled && this.guide.status !== PickupGuideStatus.Invoiced;
   }
