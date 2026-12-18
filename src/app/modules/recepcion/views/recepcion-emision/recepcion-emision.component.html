@@ -358,17 +358,19 @@
           </div>
 
           @if(pdfListoParaCompartir){
-          <button mat-stroked-button color="primary" (click)="compartirPdfGuiaCreada(pdfListo!.formato)"
-            [disabled]="loadingPdf">
-            <mat-icon>share</mat-icon>
-            Compartir {{ pdfListo!.formato === 'png' ? 'imagen' : 'PDF' }} listo
+          <!-- Solo ícono para no empujar los demás botones a otra fila; el texto va en el tooltip -->
+          <button mat-icon-button color="primary" (click)="compartirPdfGuiaCreada(pdfListo!.formato)"
+            [disabled]="loadingPdf"
+            [matTooltip]="'Compartir ' + (pdfListo!.formato === 'png' ? 'imagen' : 'PDF') + ' listo'"
+            [attr.aria-label]="'Compartir ' + (pdfListo!.formato === 'png' ? 'imagen' : 'PDF') + ' listo'">
+            <mat-icon>ios_share</mat-icon>
           </button>
           }@else{
-          <button mat-stroked-button color="primary" [matMenuTriggerFor]="menuCompartir"
-            [disabled]="!guiaCreadaId || loadingPdf" matTooltip="Generar la guía con fotos en PDF o imagen y compartirla">
-            <mat-icon>share</mat-icon>
-            {{ loadingPdf ? 'Generando...' : 'Compartir' }}
-            <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+          <button mat-icon-button color="primary" [matMenuTriggerFor]="menuCompartir"
+            [disabled]="!guiaCreadaId || loadingPdf"
+            [matTooltip]="loadingPdf ? 'Generando...' : 'Compartir la guía con fotos en PDF o imagen'"
+            aria-label="Compartir">
+            <mat-icon>{{ loadingPdf ? 'hourglass_top' : 'share' }}</mat-icon>
           </button>
           }
           <mat-menu #menuCompartir="matMenu">
